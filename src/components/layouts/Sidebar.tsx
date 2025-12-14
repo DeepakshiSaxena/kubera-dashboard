@@ -1,298 +1,125 @@
-import { useState } from 'react';
+"use client"
+
+import { useNavigate } from "react-router-dom"
+import { useAuth } from "../../hooks/use-auth"
+import { Button } from "../ui/button"
+
 import {
-  ChevronDown,
-  PlusCircle,
-  List,
-  Wallet,
-  RotateCcw,
-  Send,
-  History,
-  UserCheck,
-  Users,
-  Medal,
-  Crown,
-  TreePine,
-  Settings,
+  LayoutDashboard,
   DollarSign,
-  Repeat,
-  FileText,
-  ArrowDownCircle,
-  ArrowUpCircle,
-  Gift,
-  Star,
-  Home,
-  LogOut
-} from 'lucide-react';
+  Package,
+  TrendingUp,
+  Zap,
+  Users,
+  Coins,
+  GitBranch,
+  CreditCard,
+  LogOut,
+  X,
+} from "lucide-react"
 
-// Make sure this path is correct in your project
-// import kuberaHeading from "../../assets/images/kubera-heading.png";
+import type { PageType } from "@/App"
 
-export default function Sidebar() {
-  const [openMenus, setOpenMenus] = useState<string[]>([]);
+const sidebarItems: { icon: any; label: string; page: PageType }[] = [
+  { icon: LayoutDashboard, label: "Dashboard", page: "dashboard" },
+  { icon: DollarSign, label: "New Deposit", page: "new-deposit" },
+  { icon: Package, label: "Packages", page: "packages" },
+  { icon: TrendingUp, label: "ROI Tracker", page: "roi" },
+  { icon: Zap, label: "Daily Cap", page: "daily-cap" },
+  { icon: Users, label: "Direct Income", page: "direct-income" },
+  { icon: Coins, label: "Profit Sharing", page: "profit-sharing" },
+  { icon: GitBranch, label: "Harmony Income", page: "harmony-income" },
+  { icon: DollarSign, label: "Ecosystem Income", page: "ecosystem-income" },
+  { icon: CreditCard, label: "Transactions", page: "transactions" },
+  { icon: Users, label: "Referral", page: "referral" },
+]
 
-  const toggleMenu = (menu: string) => {
-    setOpenMenus(prev =>
-      prev.includes(menu)
-        ? prev.filter(m => m !== menu)
-        : [...prev, menu]
-    );
-  };
+interface SidebarProps {
+  open: boolean
+  setOpen: (open: boolean) => void
+  onPageChange: (page: PageType) => void
+  currentPage: PageType
+}
+
+export default function Sidebar({
+  open,
+  setOpen,
+  onPageChange,
+  currentPage,
+}: SidebarProps) {
+  const { logout } = useAuth()
+  const navigate = useNavigate()
+
+  const handleLogout = async () => {
+    await logout()
+    navigate("/login")
+  }
+
+  const handleItemClick = (page: string) => {
+    navigate(page === "dashboard" ? "/dashboard" : `/dashboard/${page}`)
+    setOpen(false)
+  }
+  
 
   return (
     <>
-      {/* Narrow & Clean Sidebar */}
-      <div className="fixed inset-y-0 left-0 w-64 bg-white border-r border-gray-200 shadow-lg z-50 overflow-y-auto">
-        {/* Logo */}
-        <div className="p-6 border-b border-gray-100">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-xl flex items-center justify-center shadow-md">
-              <span className="text-2xl font-black text-white">KB</span>
-            </div>
-            <div>
-              {/* <img
-                src={kuberaHeading}
-                alt="Kubera Heading"
-                className="h-8 object-contain"
-              /> */}
-              <p className="text-blue-600 text-xs font-medium mt-1">Wealth Ecosystem</p>
-            </div>
-          </div>
-        </div>
+      {/* Mobile Overlay */}
+      {open && (
+        <div
+          className="fixed inset-0 bg-black/50 lg:hidden z-20"
+          onClick={() => setOpen(false)}
+        />
+      )}
 
-        {/* Navigation - Smaller font & spacing */}
-        <nav className="px-3 py-4 space-y-1.5">
+      <aside
+        className={`fixed lg:relative z-30 h-screen w-64 bg-white border-r border-blue-100 transition-transform duration-300 ${
+          open ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        }`}
+      >
+        <div className="flex flex-col h-full">
+          {/* Header */}
+          <div className="p-6 border-b border-blue-100 flex items-center justify-between">
+            <h1 className="text-2xl font-bold text-blue-600">Kubera</h1>
 
-          {/* Dashboard - Active */}
-          <a href="/" className="flex items-center gap-3 px-4 py-3 rounded-xl bg-blue-50 text-blue-700 font-medium text-sm shadow-sm">
-            <Home className="w-5 h-5" />
-            <span>Dashboard</span>
-          </a>
-
-          {/* Deposit */}
-          <div>
             <button
-              onClick={() => toggleMenu('deposit')}
-              className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-blue-50 transition-all group"
+              onClick={() => setOpen(false)}
+              className="lg:hidden text-gray-600 hover:text-blue-600"
             >
-              <div className="flex items-center gap-3">
-                <DollarSign className="w-5 h-5 text-gray-600" />
-                <span className="text-sm text-gray-700 font-medium">Deposit</span>
-              </div>
-              <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${openMenus.includes('deposit') ? 'rotate-180' : ''}`} />
+              <X size={24} />
             </button>
-            {openMenus.includes('deposit') && (
-              <div className="ml-9 mt-2 space-y-1">
-                <a href="/new-deposit" className="flex items-center gap-3 px-4 py-2 text-sm text-gray-600 hover:bg-blue-50 rounded-lg transition">
-                  <PlusCircle className="w-4 h-4" />
-                  <span>New Deposit</span>
-                </a>
-                <a href="/deposit-history" className="flex items-center gap-3 px-4 py-2 text-sm text-gray-600 hover:bg-blue-50 rounded-lg transition">
-                  <List className="w-4 h-4" />
-                  <span>Deposit History</span>
-                </a>
-                <a href="/wallet-address" className="flex items-center gap-3 px-4 py-2 text-sm text-gray-600 hover:bg-blue-50 rounded-lg transition">
-                  <Wallet className="w-4 h-4" />
-                  <span>Wallet Address</span>
-                </a>
-              </div>
-            )}
           </div>
 
-          {/* Investments */}
-          <div>
-            <button
-              onClick={() => toggleMenu('investments')}
-              className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-blue-50 transition-all group"
-            >
-              <div className="flex items-center gap-3">
-                <Repeat className="w-5 h-5 text-gray-600" />
-                <span className="text-sm text-gray-700 font-medium">Investments</span>
-              </div>
-              <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${openMenus.includes('investments') ? 'rotate-180' : ''}`} />
-            </button>
-            {openMenus.includes('investments') && (
-              <div className="ml-9 mt-2 space-y-1">
-                <a href="/new-investment" className="flex items-center gap-3 px-4 py-2 text-sm text-gray-600 hover:bg-blue-50 rounded-lg transition">
-                  <PlusCircle className="w-4 h-4" />
-                  <span>New Investment</span>
-                </a>
-                <a href="/investment-list" className="flex items-center gap-3 px-4 py-2 text-sm text-gray-600 hover:bg-blue-50 rounded-lg transition">
-                  <List className="w-4 h-4" />
-                  <span>Investment List</span>
-                </a>
-              </div>
-            )}
-          </div>
-
-          {/* Wallet Management */}
-          <div>
-            <button
-              onClick={() => toggleMenu('wallet')}
-              className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-blue-50 transition-all group"
-            >
-              <div className="flex items-center gap-3">
-                <Wallet className="w-5 h-5 text-gray-600" />
-                <span className="text-sm text-gray-700 font-medium">Wallet Management</span>
-              </div>
-              <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${openMenus.includes('wallet') ? 'rotate-180' : ''}`} />
-            </button>
-            {openMenus.includes('wallet') && (
-              <div className="ml-9 mt-2 space-y-1">
-                <a href="/wallet-conversion" className="flex items-center gap-3 px-4 py-2 text-sm text-gray-600 hover:bg-blue-50 rounded-lg transition">
-                  <RotateCcw className="w-4 h-4" />
-                  <span>Wallet Conversion</span>
-                </a>
-                <a href="/p2p-transfer" className="flex items-center gap-3 px-4 py-2 text-sm text-gray-600 hover:bg-blue-50 rounded-lg transition">
-                  <Send className="w-4 h-4" />
-                  <span>P2P Transfer</span>
-                </a>
-                <a href="/p2p-history" className="flex items-center gap-3 px-4 py-2 text-sm text-gray-600 hover:bg-blue-50 rounded-lg transition">
-                  <History className="w-4 h-4" />
-                  <span>P2P History</span>
-                </a>
-              </div>
-            )}
-          </div>
-
-          {/* Activation */}
-          <div>
-            <button
-              onClick={() => toggleMenu('activation')}
-              className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-blue-50 transition-all group"
-            >
-              <div className="flex items-center gap-3">
-                <UserCheck className="w-5 h-5 text-gray-600" />
-                <span className="text-sm text-gray-700 font-medium">Activation</span>
-              </div>
-              <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${openMenus.includes('activation') ? 'rotate-180' : ''}`} />
-            </button>
-            {openMenus.includes('activation') && (
-              <div className="ml-9 mt-2 space-y-1">
-                <a href="/activate-investment" className="flex items-center gap-3 px-4 py-2 text-sm text-gray-600 hover:bg-blue-50 rounded-lg transition">
-                  <PlusCircle className="w-4 h-4" />
-                  <span>Activate Investment</span>
-                </a>
-                <a href="/activation-history" className="flex items-center gap-3 px-4 py-2 text-sm text-gray-600 hover:bg-blue-50 rounded-lg transition">
-                  <History className="w-4 h-4" />
-                  <span>Activation History</span>
-                </a>
-              </div>
-            )}
-          </div>
-
-          {/* Transactions */}
-          <div>
-            <button
-              onClick={() => toggleMenu('transactions')}
-              className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-blue-50 transition-all group"
-            >
-              <div className="flex items-center gap-3">
-                <FileText className="w-5 h-5 text-gray-600" />
-                <span className="text-sm text-gray-700 font-medium">Transactions</span>
-              </div>
-              <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${openMenus.includes('transactions') ? 'rotate-180' : ''}`} />
-            </button>
-            {openMenus.includes('transactions') && (
-              <div className="ml-9 mt-2 space-y-1">
-                <a href="/all-transactions" className="flex items-center gap-3 px-4 py-2 text-sm text-gray-600 hover:bg-blue-50 rounded-lg transition">
-                  <List className="w-4 h-4" />
-                  <span>All Transactions</span>
-                </a>
-                <a href="/deposits" className="flex items-center gap-3 px-4 py-2 text-sm text-gray-600 hover:bg-blue-50 rounded-lg transition">
-                  <DollarSign className="w-4 h-4" />
-                  <span>Deposits</span>
-                </a>
-                <a href="/investments" className="flex items-center gap-3 px-4 py-2 text-sm text-gray-600 hover:bg-blue-50 rounded-lg transition">
-                  <Repeat className="w-4 h-4" />
-                  <span>Investments</span>
-                </a>
-                <a href="/investment-returns" className="flex items-center gap-3 px-4 py-2 text-sm text-gray-600 hover:bg-blue-50 rounded-lg transition">
-                  <ArrowUpCircle className="w-4 h-4" />
-                  <span>Investment Returns</span>
-                </a>
-                <a href="/referral-bonuses" className="flex items-center gap-3 px-4 py-2 text-sm text-gray-600 hover:bg-blue-50 rounded-lg transition">
-                  <Gift className="w-4 h-4" />
-                  <span>Referral Bonuses</span>
-                </a>
-                <a href="/rank-rewards" className="flex items-center gap-3 px-4 py-2 text-sm text-gray-600 hover:bg-blue-50 rounded-lg transition">
-                  <Star className="w-4 h-4" />
-                  <span>Rank Rewards</span>
-                </a>
-              </div>
-            )}
-          </div>
-
-          {/* Withdrawals */}
-          <div>
-            <button
-              onClick={() => toggleMenu('withdrawals')}
-              className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-blue-50 transition-all group"
-            >
-              <div className="flex items-center gap-3">
-                <ArrowDownCircle className="w-5 h-5 text-gray-600" />
-                <span className="text-sm text-gray-700 font-medium">Withdrawals</span>
-              </div>
-              <ChevronDown className={`w-4 h-4 text-gray-500 transition-transform ${openMenus.includes('withdrawals') ? 'rotate-180' : ''}`} />
-            </button>
-            {openMenus.includes('withdrawals') && (
-              <div className="ml-9 mt-2 space-y-1">
-                <a href="/new-withdrawal" className="flex items-center gap-3 px-4 py-2 text-sm text-gray-600 hover:bg-blue-50 rounded-lg transition">
-                  <PlusCircle className="w-4 h-4" />
-                  <span>New Withdrawal</span>
-                </a>
-                <a href="/withdrawal-history" className="flex items-center gap-3 px-4 py-2 text-sm text-gray-600 hover:bg-blue-50 rounded-lg transition">
-                  <History className="w-4 h-4" />
-                  <span>Withdrawal History</span>
-                </a>
-              </div>
-            )}
-          </div>
-
-          {/* Direct Referrals */}
-          <a href="/direct-referrals" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-blue-50 transition">
-            <Users className="w-5 h-5 text-gray-600" />
-            <span className="text-sm text-gray-700 font-medium">Direct Referrals</span>
-          </a>
-
-          {/* Ranks & Achievements */}
-          <a href="/ranks-achievements" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-blue-50 transition">
-            <Medal className="w-5 h-5 text-gray-600" />
-            <span className="text-sm text-gray-700 font-medium">Ranks & Achievements</span>
-          </a>
-
-          {/* Monthly Royalty */}
-          <a href="/monthly-royalty" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-blue-50 transition">
-            <Crown className="w-5 h-5 text-gray-600" />
-            <span className="text-sm text-gray-700 font-medium">Monthly Royalty</span>
-          </a>
-
-          {/* Genealogy Tree */}
-          <a href="/genealogy-tree" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-blue-50 transition">
-            <TreePine className="w-5 h-5 text-gray-600" />
-            <span className="text-sm text-gray-700 font-medium">Genealogy Tree</span>
-          </a>
-
-          {/* Settings */}
-          <a href="/settings" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-blue-50 transition">
-            <Settings className="w-5 h-5 text-gray-600" />
-            <span className="text-sm text-gray-700 font-medium">Settings</span>
-          </a>
+          {/* Navigation */}
+          <nav className="flex-1 overflow-y-auto p-4 space-y-2">
+            {sidebarItems.map((item) => (
+              <button
+                key={item.page}
+                onClick={() => handleItemClick(item.page)}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all ${
+                  currentPage === item.page
+                    ? "bg-blue-600 text-white shadow-md"
+                    : "text-gray-700 hover:bg-blue-50"
+                }`}
+              >
+                <item.icon size={20} />
+                <span className="font-medium">{item.label}</span>
+              </button>
+            ))}
+          </nav>
 
           {/* Logout */}
-          <button className="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-red-50 text-red-600 transition mt-8">
-            <LogOut className="w-5 h-5" />
-            <span className="text-sm font-medium">Logout</span>
-          </button>
-        </nav>
-      </div>
-
-      {/* Premium Member Badge - Top Right Corner */}
-      {/* <div className="fixed top-5 right-6 z-40">
-        <div className="flex items-center gap-3 bg-yellow-100 text-yellow-800 px-5 py-2.5 rounded-full shadow-lg font-bold text-sm">
-          Premium Member
-          <div className="w-8 h-8 bg-gray-300 rounded-full border-2 border-dashed border-gray-500" />
+          <div className="border-t border-blue-100 p-4">
+            <Button
+              onClick={handleLogout}
+              variant="outline"
+              className="w-full justify-start gap-3 border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300 bg-transparent"
+            >
+              <LogOut size={20} />
+              <span className="font-medium">Logout</span>
+            </Button>
+          </div>
         </div>
-      </div> */}
+      </aside>
     </>
-  );
+  )
 }

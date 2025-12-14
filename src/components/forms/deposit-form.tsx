@@ -1,84 +1,135 @@
-import type React from "react"
+"use client"
+
 import { useState } from "react"
-import { Button } from "../ui/button"
-import { Input } from "../ui/input"
 import { Card } from "../ui/card"
+import { Button } from "../ui/button"
 import { depositApi } from "../../lib/api"
 
-interface DepositFormProps {
-  onSuccess?: () => void
+type PackageType = {
+  id: number
+  amount: number
+  roi: string
+  cap: string
 }
 
-export default function DepositForm({ onSuccess }: DepositFormProps) {
-  const [formData, setFormData] = useState({
-    amount: "",
-  })
+const PACKAGES: PackageType[] = [
+  { id: 1, amount: 10000, roi: "4%", cap: "2x" },
+  { id: 2, amount: 50000, roi: "5%", cap: "2.5x" },
+  { id: 3, amount: 100000, roi: "5%", cap: "3x" },
+  { id: 4, amount: 500000, roi: "6%", cap: "3x" },
+]
+
+export default function DepositForm() {
+  const [selectedPackage, setSelectedPackage] = useState<PackageType | null>(null)
   const [loading, setLoading] = useState(false)
+  const [success, setSuccess] = useState("")
   const [error, setError] = useState("")
-  const [success, setSuccess] = useState(false)
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
-    setError("")
-  }
+  const handleDeposit = async () => {
+    if (!selectedPackage) return
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
     setLoading(true)
     setError("")
-    setSuccess(false)
+    setSuccess("")
 
     try {
       await depositApi.create({
-        amount: Number.parseFloat(formData.amount),
+        amount: selectedPackage.amount,
       })
-      setSuccess(true)
-      setFormData({ amount: "" })
-      onSuccess?.()
-      setTimeout(() => setSuccess(false), 3000)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Deposit failed")
+
+      setSuccess("Deposit submitted successfully. Awaiting admin approval.")
+      setSelectedPackage(null)
+    } catch (err: any) {
+      setError(err.message || "Deposit failed")
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <Card className="p-6 border-blue-100">
-      <h3 className="text-lg font-bold text-foreground mb-4">Make a Deposit</h3>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="block text-sm font-medium text-foreground mb-2">Amount</label>
-          <Input
-            type="number"
-            name="amount"
-            placeholder="Enter deposit amount"
-            value={formData.amount}
-            onChange={handleChange}
-            required
-            min="10000"
-            step="1000"
-          />
-          <p className="text-xs text-muted-foreground mt-1">Minimum: $10,000</p>
-        </div>
+    <Card className="bg-white border border-indigo-100 rounded-2xl p-6">
+      {/* Header */}
+      <div className="text-lg font-semibold mb-6 flex items-center gap-2">
+        <span className="text-2xl">💰</span>
+        New Deposit
+      </div>
 
-        {error && <div className="p-3 bg-red-50 text-red-600 rounded-lg text-sm">{error}</div>}
+      {/* Packages */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        {PACKAGES.map((pkg) => {
+          const active = selectedPackage?.id === pkg.id
 
-        {success && (
-          <div className="p-3 bg-green-50 text-green-600 rounded-lg text-sm">
-            Deposit submitted successfully! Awaiting approval.
-          </div>
-        )}
+          return (
+            <div
+              key={pkg.id}
+              onClick={() => setSelectedPackage(pkg)}
+              className={`cursor-pointer rounded-xl p-5 text-center border-2 transition-all
+                ${
+                  active
+                    ? "border-emerald-500 bg-emerald-50 scale-[1.02]"
+                    : "border-slate-300 bg-slate-50 hover:border-blue-500 hover:bg-blue-50"
+                }`}
+            >
+              <div className="text-3xl font-bold mb-3 bg-gradient-to-br from-indigo-800 to-blue-500 bg-clip-text text-transparent">
+                ₹{pkg.amount.toLocaleString()}
+              </div>
 
-        <Button
-          type="submit"
-          disabled={loading}
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold"
-        >
-          {loading ? "Processing..." : "Confirm Deposit"}
-        </Button>
-      </form>
+              <div className="text-sm text-emerald-600 mb-1">
+                ROI: {pkg.roi}
+              </div>
+
+              <div className="text-xs text-slate-500 mb-4">
+                Max Cap: {pkg.cap}
+              </div>
+
+              <Button
+                type="button"
+                className={`w-full font-semibold ${
+                  active
+                    ? "bg-emerald-600 hover:bg-emerald-700"
+                    : "bg-blue-600 hover:bg-blue-700"
+                }`}
+              >
+                {active ? "Selected" : "Choose Package"}
+              </Button>
+            </div>
+          )
+        })}
+      </div>
+
+      {/* Confirm Section */}
+      {selectedPackage && (
+        <Card className="p-5 border-blue-100 bg-blue-50/50">
+          <h4 className="font-semibold mb-2">Confirm Deposit</h4>
+
+          <p className="text-sm text-slate-600 mb-4">
+            You are depositing{" "}
+            <span className="font-bold text-slate-900">
+              ₹{selectedPackage.amount.toLocaleString()}
+            </span>
+          </p>
+
+          {error && (
+            <div className="p-3 mb-3 bg-red-50 text-red-600 rounded-lg text-sm">
+              {error}
+            </div>
+          )}
+
+          {success && (
+            <div className="p-3 mb-3 bg-green-50 text-green-600 rounded-lg text-sm">
+              {success}
+            </div>
+          )}
+
+          <Button
+            onClick={handleDeposit}
+            disabled={loading}
+            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold"
+          >
+            {loading ? "Processing..." : "Confirm Deposit"}
+          </Button>
+        </Card>
+      )}
     </Card>
   )
 }

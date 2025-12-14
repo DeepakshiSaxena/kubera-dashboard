@@ -15,12 +15,18 @@ export default function Transactions() {
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-3xl font-bold text-foreground">Transactions</h2>
-        <p className="text-muted-foreground mt-2">Complete history of all your transactions</p>
+        <h2 className="text-3xl font-bold text-foreground">
+          Transactions
+        </h2>
+        <p className="text-muted-foreground mt-2">
+          Complete history of all your transactions
+        </p>
       </div>
 
       <Card className="p-6 border-blue-100">
-        <h3 className="text-lg font-bold text-foreground mb-4">Recent Transactions</h3>
+        <h3 className="text-lg font-bold text-foreground mb-4">
+          Recent Transactions
+        </h3>
         <div className="space-y-4">
           {transactions.map((tx) => (
             <div
@@ -30,7 +36,9 @@ export default function Transactions() {
               <div className="flex items-center gap-4">
                 <div
                   className={`p-2 rounded-full ${
-                    tx.type === "deposit" || tx.type === "income" ? "bg-green-100" : "bg-red-100"
+                    tx.type === "deposit" || tx.type === "income"
+                      ? "bg-green-100"
+                      : "bg-red-100"
                   }`}
                 >
                   {tx.type === "deposit" || tx.type === "income" ? (
@@ -40,18 +48,31 @@ export default function Transactions() {
                   )}
                 </div>
                 <div>
-                  <p className="font-semibold text-foreground capitalize">{tx.type}</p>
-                  <p className="text-sm text-muted-foreground">{tx.date}</p>
+                  <p className="font-semibold text-foreground capitalize">
+                    {tx.type}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {tx.date}
+                  </p>
                 </div>
               </div>
+
               <div className="text-right">
                 <p
-                  className={`font-bold text-lg ${tx.type === "deposit" || tx.type === "income" ? "text-green-600" : "text-red-600"}`}
+                  className={`font-bold text-lg ${
+                    tx.type === "deposit" || tx.type === "income"
+                      ? "text-green-600"
+                      : "text-red-600"
+                  }`}
                 >
-                  {tx.type === "deposit" || tx.type === "income" ? "+" : "-"}${tx.amount}
+                  {tx.type === "deposit" || tx.type === "income" ? "+" : "-"}₹{tx.amount}
                 </p>
                 <p
-                  className={`text-xs font-semibold ${tx.status === "completed" ? "text-green-600" : "text-yellow-600"}`}
+                  className={`text-xs font-semibold ${
+                    tx.status === "completed"
+                      ? "text-green-600"
+                      : "text-yellow-600"
+                  }`}
                 >
                   {tx.status.toUpperCase()}
                 </p>

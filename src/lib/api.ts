@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://localhost:8000/api"
+const API_BASE_URL = "https://kubera-group.test/api"
 
 interface ApiResponse<T = any> {
   success: boolean
@@ -82,14 +82,12 @@ export const userApi = {
 
 // Deposit Services
 export const depositApi = {
-  create: (payload: { amount: number }) => api("/deposits", { method: "POST", body: payload }),
+  create: (payload: { amount: number }) =>
+    api("/deposit/create", { method: "POST", body: payload }),
 
-  list: () => api("/deposits"),
-
-  getById: (id: string) => api(`/deposits/${id}`),
-
-  approve: (id: string) => api(`/deposits/${id}/approve`, { method: "POST" }),
+  list: () => api("/deposit/my"),
 }
+
 
 // ROI Services
 export const roiApi = {

@@ -1,60 +1,57 @@
 "use client"
 
-import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { useAuth } from "../../hooks/use-auth"
 import { Button } from "../ui/button"
+import Logo from "../../assets/images/kubera-heading.png"
 
 import {
   LayoutDashboard,
   DollarSign,
   Package,
   TrendingUp,
-  Zap,
   Users,
   Coins,
   GitBranch,
   CreditCard,
-  Settings,
   User,
   LogOut,
   X,
+  IndianRupee,
 } from "lucide-react"
 
-// Import PageType from App.tsx
-import type { PageType } from "@/App"  // Adjust path if needed (common alias: @ = src)
+// PageType from App.tsx
+import type { PageType } from "@/App"
 
-const sidebarItems = [
-  { icon: LayoutDashboard, label: "Dashboard", page: "dashboard" as PageType },
-  { icon: DollarSign, label: "New Deposit", page: "new-deposit" as PageType },
-  { icon: Package, label: "Packages", page: "packages" as PageType },
-  { icon: TrendingUp, label: "ROI Tracker", page: "roi" as PageType },
-  { icon: Zap, label: "Daily Cap", page: "daily-cap" as PageType },
-  { icon: Users, label: "Direct Income", page: "direct-income" as PageType },
-  { icon: Coins, label: "Profit Sharing", page: "dashboard" as PageType }, // placeholder
-  { icon: GitBranch, label: "Harmony Income", page: "dashboard" as PageType }, // placeholder
-  { icon: DollarSign, label: "Ecosystem Income", page: "dashboard" as PageType }, // placeholder
-  { icon: User, label: "Referral", page: "referral" as PageType },
-  { icon: CreditCard, label: "Transactions", page: "transactions" as PageType },
+const sidebarItems: { icon: any; label: string; page: PageType }[] = [
+  { icon: LayoutDashboard, label: "Dashboard", page: "dashboard" },
+  { icon: IndianRupee, label: "New Deposit", page: "new-deposit" },
+  { icon: Package, label: "Packages", page: "packages" },
+  { icon: TrendingUp, label: "ROI Tracker", page: "roi" },
+  { icon: Coins, label: "Profit Sharing", page: "profit-sharing" },
+  { icon: GitBranch, label: "Harmony Income", page: "harmony-income" },
+  { icon: DollarSign, label: "Ecosystem Income", page: "ecosystem-income" },
+  { icon: Users, label: "Salary Income", page: "salary-income" },
+  { icon: CreditCard, label: "Transactions", page: "transactions" },
+  { icon: User, label: "Referral", page: "referral" },
 ]
 
-const bottomItems = [
-  { icon: Settings, label: "Settings", page: "settings" as PageType },
-  { icon: User, label: "Profile", page: "profile" as PageType },
+const bottomItems: { icon: any; label: string; page: PageType }[] = [
+  { icon: User, label: "Profile", page: "profile" },
 ]
 
 interface SidebarProps {
   open: boolean
   setOpen: (open: boolean) => void
-  onPageChange: (page: PageType) => void  // ← Now accepts PageType, not string
-  currentPage?: PageType  // ← Optional: to know which page is active (recommended)
+  onPageChange: (page: PageType) => void
+  currentPage: PageType
 }
 
-export default function Sidebar({ 
-  open, 
-  setOpen, 
-  onPageChange, 
-  currentPage = "dashboard" 
+export default function Sidebar({
+  open,
+  setOpen,
+  onPageChange,
+  currentPage,
 }: SidebarProps) {
   const { logout } = useAuth()
   const navigate = useNavigate()
@@ -64,9 +61,9 @@ export default function Sidebar({
     navigate("/login")
   }
 
-  const handleItemClick = (page: PageType) => {
+  const handleNavigate = (page: PageType) => {
     onPageChange(page)
-    setOpen(false)  // Close sidebar on mobile
+    setOpen(false)
   }
 
   return (
@@ -74,36 +71,44 @@ export default function Sidebar({
       {/* Mobile Overlay */}
       {open && (
         <div
-          className="fixed inset-0 bg-black/50 lg:hidden z-20"
+          className="fixed inset-0 bg-black/50 z-20 lg:hidden"
           onClick={() => setOpen(false)}
         />
       )}
 
       <aside
-        className={`fixed lg:relative z-30 h-screen w-64 bg-white border-r border-blue-100 transition-transform duration-300 ${
-          open ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
-        }`}
+        className={`fixed lg:relative z-30 h-screen w-64 bg-white border-r border-blue-100 transition-transform duration-300
+        ${open ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
       >
         <div className="flex flex-col h-full">
-          {/* Sidebar Header */}
+          {/* Header */}
           <div className="p-6 border-b border-blue-100 flex items-center justify-between">
-            <h1 className="text-2xl font-bold text-blue-600">Kubera</h1>
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center shadow-md">
+                <span className="text-white font-bold text-lg">KB</span>
+              </div>
+              <div>
+                <img src={Logo} alt="Kubera Group" className="h-6 w-auto" />
+                <p className="text-blue-500 text-xs">Premium Real Estate</p>
+              </div>
+            </div>
 
             <button
               onClick={() => setOpen(false)}
               className="lg:hidden text-gray-600 hover:text-blue-600"
             >
-              <X size={24} />
+              <X size={22} />
             </button>
           </div>
 
-          {/* Main Navigation */}
+          {/* Navigation */}
           <nav className="flex-1 overflow-y-auto p-4 space-y-2">
             {sidebarItems.map((item) => (
               <button
                 key={item.label}
-                onClick={() => handleItemClick(item.page)}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                onClick={() => handleNavigate(item.page)}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all
+                ${
                   currentPage === item.page
                     ? "bg-blue-600 text-white shadow-md"
                     : "text-gray-700 hover:bg-blue-50"
@@ -115,13 +120,14 @@ export default function Sidebar({
             ))}
           </nav>
 
-          {/* Bottom Section */}
+          {/* Bottom */}
           <div className="border-t border-blue-100 p-4 space-y-2">
             {bottomItems.map((item) => (
               <button
                 key={item.label}
-                onClick={() => handleItemClick(item.page)}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
+                onClick={() => handleNavigate(item.page)}
+                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all
+                ${
                   currentPage === item.page
                     ? "bg-blue-600 text-white shadow-md"
                     : "text-gray-700 hover:bg-blue-50"
@@ -132,14 +138,13 @@ export default function Sidebar({
               </button>
             ))}
 
-            {/* Logout Button */}
             <Button
               onClick={handleLogout}
               variant="outline"
-              className="w-full justify-start gap-3 border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300 bg-transparent"
+              className="w-full justify-start gap-3 border-red-200 text-red-600 hover:bg-red-50"
             >
               <LogOut size={20} />
-              <span className="font-medium">Logout</span>
+              Logout
             </Button>
           </div>
         </div>

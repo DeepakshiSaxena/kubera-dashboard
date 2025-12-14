@@ -13,7 +13,7 @@ const defaultConfig = {
 };
 
 function toUSD(amount: number) {
-  return `$${(amount / 83).toFixed(2)}`;
+  return `₹${(amount / 83).toFixed(2)}`;
 }
 
 export default function DashboardContent() {
