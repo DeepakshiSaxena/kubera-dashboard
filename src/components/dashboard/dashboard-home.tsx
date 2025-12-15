@@ -1,7 +1,17 @@
 "use client"
+
 import { useEffect, useState } from "react"
 import { Card } from "../ui/card"
-import { TrendingUp, Users, Zap, IndianRupee, ArrowUpRight, Calendar } from "lucide-react"
+import {
+  TrendingUp,
+  Users,
+  Zap,
+  IndianRupee,
+  Building2,
+  Wallet,
+  Activity,
+  Network,
+} from "lucide-react"
 import type { DashboardStats, Transaction } from "../../types/backend"
 
 interface DashboardHomeProps {
@@ -10,7 +20,7 @@ interface DashboardHomeProps {
 
 export default function DashboardHome({ currentPage = "dashboard" }: DashboardHomeProps) {
   const [stats, setStats] = useState<DashboardStats | null>(null)
-  const [transactions, setTransactions] = useState<Transaction[]>([])
+  const [transactions, setTransactions] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -18,21 +28,26 @@ export default function DashboardHome({ currentPage = "dashboard" }: DashboardHo
     const fetchDashboardData = async () => {
       setLoading(true)
       setError(null)
+
       try {
         const token = localStorage.getItem("auth_token")
-        if (!token) {
-          throw new Error("No auth token found. Please login.")
-        }
-        const res = await fetch("https://kubera-group.test/api/dashboard", {
+        if (!token) throw new Error("No auth token found. Please login.")
+
+        const res = await fetch("https://api.kuberagroup.in/api/dashboard", {
           headers: {
-            "Accept": "application/json",
-            "Authorization": `Bearer ${token}`,
+            Accept: "application/json",
+            Authorization: `Bearer ${token}`,
+
           },
         })
+
         if (!res.ok) {
           throw new Error(`HTTP error! status: ${res.status}`)
         }
+        
+
         const data = await res.json()
+
         setStats({
           total_deposits: Number(data.stats.total_deposits),
           total_roi_earned: Number(data.stats.total_roi_earned),
@@ -43,9 +58,10 @@ export default function DashboardHome({ currentPage = "dashboard" }: DashboardHo
           pending_payouts: Number(data.stats.pending_payouts),
           total_network_income: Number(data.stats.total_network_income),
         })
-        setTransactions(data.transactions || [])
+
+        // 🔹 USE NEW recent_transactions (fallback to old)
+        setTransactions(data.recent_transactions ?? data.transactions ?? [])
       } catch (err: any) {
-        console.error("Failed to load dashboard data", err)
         setError(err.message || "Failed to load dashboard data")
         setStats(null)
         setTransactions([])
@@ -53,163 +69,187 @@ export default function DashboardHome({ currentPage = "dashboard" }: DashboardHo
         setLoading(false)
       }
     }
+
     fetchDashboardData()
   }, [])
 
   if (loading) {
-    return <p className="text-center text-muted-foreground py-12">Loading dashboard...</p>
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-blue-100">
+        <div className="text-2xl font-light text-blue-700 animate-pulse">
+          Loading your premium dashboard…
+        </div>
+      </div>
+    )
   }
+
   if (error) {
-    return <p className="text-center text-red-500 py-12">{error}</p>
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-blue-100">
+        <div className="text-xl text-red-600 font-medium">{error}</div>
+      </div>
+    )
   }
+
   if (!stats) {
-    return <p className="text-center text-red-500 py-12">No dashboard data available.</p>
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-blue-100">
+        <div className="text-xl text-red-600 font-medium">
+          No dashboard data available.
+        </div>
+      </div>
+    )
   }
 
   const statCards = [
     {
       title: "Total Deposit",
-      value: `₹${stats.total_deposits.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`,
+      value: `₹${stats.total_deposits.toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+      })}`,
       icon: IndianRupee,
-      gradient: "from-blue-500 to-cyan-500",
-      textColor: "text-blue-600",
+      gradient: "from-blue-600 to-blue-800",
     },
     {
       title: "ROI Earned",
-      value: `₹${stats.total_roi_earned.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`,
+      value: `₹${stats.total_roi_earned.toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+      })}`,
       icon: TrendingUp,
-      gradient: "from-green-500 to-emerald-500",
-      textColor: "text-green-600",
+      gradient: "from-emerald-500 to-teal-700",
     },
     {
       title: "Direct Income",
-      value: `₹${stats.total_direct_income.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`,
+      value: `₹${stats.total_direct_income.toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+      })}`,
       icon: Users,
-      gradient: "from-purple-500 to-pink-500",
-      textColor: "text-purple-600",
+      gradient: "from-indigo-500 to-purple-700",
     },
     {
       title: "Wallet Balance",
-      value: `₹${stats.wallet_balance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}`,
-      icon: Zap,
-      gradient: "from-orange-500 to-red-500",
-      textColor: "text-orange-600",
+      value: `₹${stats.wallet_balance.toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+      })}`,
+      icon: Wallet,
+      gradient: "from-amber-500 to-orange-600",
     },
   ]
 
   return (
-    <div className="space-y-10 pb-10">
-      {/* Header */}
-      <div className="text-center md:text-left">
-        <h1 className="text-4xl font-extrabold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">
-          Welcome back!
-        </h1>
-        <p className="text-lg text-muted-foreground mt-2">Here's an overview of your investments and earnings</p>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-blue-100">
+      {/* HEADER */}
+      <div className="relative overflow-hidden bg-gradient-to-br from-blue-700 to-blue-900 py-20">
+        <div className="absolute inset-0 bg-black/20" />
+        <div className="absolute inset-0 bg-[url('https://wallpapers.com/images/hd/real-estate-background-mvz77u10om8fzefy.jpg')] bg-cover bg-center opacity-30" />
+        <div className="relative container mx-auto px-6 text-center text-white">
+          <h1 className="text-5xl md:text-6xl font-extrabold mb-4">
+            Welcome Back to Kubera
+          </h1>
+          <p className="text-xl md:text-2xl font-light opacity-90">
+            Your Gateway to Premium Real Estate Investments
+          </p>
+        </div>
       </div>
 
-      {/* Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {statCards.map((stat) => {
-          const Icon = stat.icon
-          return (
-            <Card
-              key={stat.title}
-              className="relative overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
-            >
-              <div className={`absolute inset-0 bg-gradient-to-br ${stat.gradient} opacity-10`} />
-              <div className="relative p-6">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-medium text-muted-foreground">{stat.title}</p>
-                    <h3 className="text-3xl font-bold mt-2">{stat.value}</h3>
-                  </div>
-                  <div className={`p-4 rounded-xl bg-gradient-to-br ${stat.gradient}`}>
-                    <Icon className="h-8 w-8 text-white" />
-                  </div>
-                </div>
-                <div className="flex items-center mt-4 text-sm text-green-600">
-                  <ArrowUpRight className="h-4 w-4 mr-1" />
-                  <span>Growing</span>
-                </div>
-              </div>
-            </Card>
-          )
-        })}
-      </div>
+      <div className="container mx-auto px-6 -mt-10 relative z-10">
+        {/* STATS */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+          {statCards.map((stat) => {
+            const Icon = stat.icon
+            return (
+              <Card
+                key={stat.title}
+                className="relative overflow-hidden rounded-3xl border-0 shadow-2xl backdrop-blur-xl bg-white/80 hover:-translate-y-2 transition"
+              >
+                <div
+  className={`absolute inset-0 bg-gradient-to-br ${stat.gradient} opacity-80`}
+/>
 
-      {/* Recent Transactions & Quick Stats */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Recent Transactions */}
-        <Card className="lg:col-span-2 shadow-lg border-0">
-          <div className="p-6 border-b">
-            <h3 className="text-xl font-bold flex items-center gap-2">
-              <Calendar className="h-5 w-5 text-blue-600" />
-              Recent Transactions
+                <div className="relative p-8 text-white">
+                  <div className="flex justify-between mb-6">
+                    <p className="text-lg">{stat.title}</p>
+                    <div className="p-4 bg-white/20 rounded-2xl">
+                      <Icon size={32} />
+                    </div>
+                  </div>
+                  <p className="text-4xl font-extrabold">{stat.value}</p>
+                </div>
+              </Card>
+            )
+          })}
+        </div>
+
+        {/* BOTTOM */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* RECENT TRANSACTIONS */}
+          <Card className="lg:col-span-2 p-8 rounded-3xl shadow-xl bg-white/90">
+            <h3 className="text-2xl font-bold mb-6 flex items-center gap-3">
+              <Activity className="text-blue-600" /> Recent Transactions
             </h3>
-          </div>
-          <div className="p-6">
+
             {transactions.length === 0 ? (
-              <p className="text-center text-muted-foreground py-8">No transactions yet</p>
+              <p className="text-center text-gray-500 py-10">
+                No transactions yet.
+              </p>
             ) : (
               <div className="space-y-4">
-                {transactions.map((tx, idx) => (
+                {transactions.map((tx) => (
                   <div
                     key={tx.id}
-                    className={`flex items-center justify-between p-4 rounded-xl transition-colors ${
-                      idx % 2 === 0 ? "bg-blue-50/50" : "bg-gray-50"
-                    } hover:bg-blue-100`}
+                    className="flex justify-between rounded-2xl bg-gradient-to-r from-blue-50 to-white p-5 border"
                   >
-                    <div className="flex items-center gap-4">
-                      <div className="p-3 rounded-full bg-gradient-to-br from-green-400 to-emerald-500">
-                        <ArrowUpRight className="h-5 w-5 text-white" />
-                      </div>
-                      <div>
-                        <p className="font-semibold capitalize">{tx.type.replace("_", " ")}</p>
-                        <p className="text-sm text-muted-foreground">
-                          {new Date(tx.created_at).toLocaleDateString('en-IN')}
-                        </p>
-                      </div>
+                    <div>
+                      <p className="font-semibold capitalize">
+                        {tx.description ?? tx.type.replace("_", " ")}
+                      </p>
+                      <p className="text-sm text-gray-500">
+                        {new Date(tx.date ?? tx.created_at).toLocaleDateString(
+                          "en-IN"
+                        )}
+                      </p>
                     </div>
-                    <p className="text-xl font-bold text-green-600">
-                      +₹{Number(tx.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    <p className="text-2xl font-bold text-blue-700">
+                      ₹{Number(tx.amount).toLocaleString("en-IN", {
+                        minimumFractionDigits: 2,
+                      })}
                     </p>
                   </div>
                 ))}
               </div>
             )}
-          </div>
-        </Card>
+          </Card>
 
-        {/* Quick Stats */}
-        <Card className="shadow-lg border-0">
-          <div className="p-6 border-b">
-            <h3 className="text-xl font-bold">Quick Stats</h3>
-          </div>
-          <div className="p-6 space-y-6">
-            <div className="flex justify-between items-center">
-              <span className="text-muted-foreground">Active Deposits</span>
-              <span className="text-2xl font-bold text-blue-600">{stats.active_deposits_count}</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-muted-foreground">Referrals</span>
-              <span className="text-2xl font-bold text-purple-600">{stats.referral_count}</span>
-            </div>
-            <div className="flex justify-between items-center">
-              <span className="text-muted-foreground">Pending Payouts</span>
-              <span className="text-2xl font-bold text-orange-600">
-                ₹{stats.pending_payouts.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
-              </span>
-            </div>
-            <div className="pt-6 border-t-2 border-dashed border-blue-200">
-              <div className="flex justify-between items-center">
-                <span className="text-lg font-semibold">Total Network Income</span>
-                <span className="text-3xl font-extrabold text-blue-600">
-                  ₹{stats.total_network_income.toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+          {/* QUICK OVERVIEW */}
+          <Card className="p-8 rounded-3xl shadow-xl bg-white">
+            <h3 className="text-2xl font-bold mb-8 flex items-center gap-3">
+              <Network className="text-blue-600" /> Quick Overview
+            </h3>
+
+            <div className="space-y-6">
+              <div className="flex justify-between">
+                <span><Building2 /> Active Deposits</span>
+                <span className="font-bold">{stats.active_deposits_count}</span>
+              </div>
+              <div className="flex justify-between">
+                <span><Users /> Total Referrals</span>
+                <span className="font-bold">{stats.referral_count}</span>
+              </div>
+              <div className="flex justify-between">
+                <span><Zap /> Pending Payouts</span>
+                <span className="font-bold">
+                  ₹{stats.pending_payouts.toLocaleString("en-IN")}
                 </span>
               </div>
+              <div className="bg-blue-600 text-white rounded-2xl p-6">
+                <p>Total Network Income</p>
+                <p className="text-3xl font-extrabold">
+                  ₹{stats.total_network_income.toLocaleString("en-IN")}
+                </p>
+              </div>
             </div>
-          </div>
-        </Card>
+          </Card>
+        </div>
       </div>
     </div>
   )

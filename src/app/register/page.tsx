@@ -10,7 +10,7 @@ import { Card } from "@/components/ui/card"
 import Link from "next/link"
 import { Building2, Mail, Lock, User, Phone, Users, ArrowRight, Sparkles, TrendingUp } from "lucide-react"
 
-const API_BASE = "https://kubera-group.test/api"
+const API_BASE = "https://api.kuberagroup.in/api"
 
 interface ApiResponse {
   message?: string

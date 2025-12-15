@@ -1,4 +1,4 @@
-const API_BASE_URL = "https://kubera-group.test/api"
+const API_BASE_URL = "https://api.kuberagroup.in/api"
 
 interface ApiResponse<T = any> {
   success: boolean

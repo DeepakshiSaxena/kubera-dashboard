@@ -24,6 +24,7 @@ import EcosystemIncome from "@/pages/EcosystemIncome"
 
 // ✅ Import Profile Page
 import ProfilePage from "./components/auth/profile"
+import DirectIncome from "./pages/DirectIncome"
 
 export type PageType =
   | "dashboard"
@@ -38,7 +39,9 @@ export type PageType =
   | "profit-sharing"
   | "harmony-income"
   | "ecosystem-income"
-  | "profile" // added
+  | "profile" 
+  | "direct-income" 
+
 
 export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -84,6 +87,8 @@ export default function App() {
         return "ecosystem-income"
       case "/profile":
         return "profile"
+        case "/direct-income":
+        return "direct-income"
       default:
         return "dashboard"
     }
@@ -133,6 +138,8 @@ export default function App() {
         return <EcosystemIncome />
       case "profile":
         return <ProfilePage />
+        case "direct-income":
+        return <DirectIncome />
       default:
         return <DashboardHome />
     }

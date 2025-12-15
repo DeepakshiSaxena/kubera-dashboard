@@ -29,11 +29,13 @@ const sidebarItems: { icon: any; label: string; page: PageType }[] = [
   { icon: Package, label: "Packages", page: "packages" },
   { icon: TrendingUp, label: "ROI Tracker", page: "roi" },
   { icon: Coins, label: "Profit Sharing", page: "profit-sharing" },
+  { icon: User, label: "Direct Income", page: "direct-income" },
   { icon: GitBranch, label: "Harmony Income", page: "harmony-income" },
   { icon: DollarSign, label: "Ecosystem Income", page: "ecosystem-income" },
   { icon: Users, label: "Salary Income", page: "salary-income" },
   { icon: CreditCard, label: "Transactions", page: "transactions" },
   { icon: User, label: "Referral", page: "referral" },
+  
 ]
 
 const bottomItems: { icon: any; label: string; page: PageType }[] = [

@@ -1,116 +1,186 @@
-import type { FC } from 'react';
-import { useEffect, useState } from 'react';
+"use client"
+
+import { useEffect, useState } from "react"
+import { Lock, Unlock, TrendingUp } from "lucide-react"
 
 interface Level {
-  id: number | string;
-  badge: string;
-  bonus: string;
-  directs?: string;
+  level: number
+  percent: string
+  required_directs: number
+  active: boolean
 }
 
-const ProfitSharing: FC = () => {
-  const [activeLevels, setActiveLevels] = useState(3); // Default 3 active as in your mockup; update from API
+interface ApiResponse {
+  levels: Level[]
+  user: {
+    current_level: number
+  }
+}
 
-  const levels: Level[] = [
-    { id: 1, badge: '1', bonus: '10% BONUS OF INTEREST', directs: '1 Direct' },
-    { id: 2, badge: '2', bonus: '7% BONUS OF INTEREST', directs: '2 Directs' },
-    { id: 3, badge: '3', bonus: '5% BONUS OF INTEREST', directs: '3 Directs' },
-    { id: '4-5', badge: '4-5', bonus: '4% BONUS OF INTEREST', directs: '4-5 Directs' },
-    { id: '6-7', badge: '6-7', bonus: '3% BONUS OF INTEREST', directs: '6-7 Directs' },
-    { id: 8, badge: '8', bonus: '2% BONUS OF INTEREST', directs: '8 Directs' },
-    { id: '9-10', badge: '9-10', bonus: '1% BONUS OF INTEREST', directs: '9-10 Directs' },
-    { id: '11-18', badge: '11-18', bonus: '0.5% BONUS OF INTEREST', directs: '11-18 Directs' },
-    { id: '19-21', badge: '19-21', bonus: '2% BONUS OF INTEREST', directs: '19-21 Directs' },
-  ];
+export default function ProfitSharing() {
+  const [levels, setLevels] = useState<Level[]>([])
+  const [currentLevel, setCurrentLevel] = useState<number>(0)
+  const [loading, setLoading] = useState(true)
 
-  // Fetch from API (keep your logic)
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    fetch('/api/my/ranks', {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then(res => res.json())
-      .then(data => {
-        if (data.activeLevels !== undefined) {
-          setActiveLevels(data.activeLevels);
+    const fetchProfitSharing = async () => {
+      try {
+        const token = localStorage.getItem("auth_token")
+        if (!token) {
+          setLoading(false)
+          return
         }
-      })
-      .catch(err => console.error('Error fetching levels:', err));
-  }, []);
 
-  const unlockedCount = levels.filter((_, i) => i < activeLevels).length;
+        const res = await fetch("https://api.kuberagroup.in/api/profit-sharing", {
+          headers: {
+            Accept: "application/json",
+            Authorization: `Bearer ${token}`, // ✅ FIXED
+          },
+        })
+
+        if (!res.ok) throw new Error("Failed to fetch")
+
+        const data: ApiResponse = await res.json()
+
+        setLevels(data.levels)
+        setCurrentLevel(data.user.current_level)
+      } catch (err) {
+        console.error("Failed to load profit sharing", err)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchProfitSharing()
+  }, [])
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-20">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-600 border-t-transparent mx-auto mb-4"></div>
+          <p className="text-gray-600 text-lg">Loading Profit Sharing Levels...</p>
+        </div>
+      </div>
+    )
+  }
+
+  if (levels.length === 0) {
+    return (
+      <div className="text-center py-20 text-gray-600">
+        No profit sharing data available
+      </div>
+    )
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-6">
-      <div className="w-full max-w-2xl">
-        {/* Title */}
-        <h1 className="text-4xl md:text-5xl font-bold text-center text-gray-800 mb-8">
-          Profit Sharing Income
-        </h1>
-
-        {/* Rules */}
-        <div className="text-center mb-12 text-yellow-600 font-semibold text-lg space-y-1">
-          <p>1 Direct Required to Open 2 New Levels</p>
-          <p>10 Directs = All 21 Levels Opened</p>
+    <div className="min-h-screen bg-gray-50 py-12 px-4">
+      <div className="max-w-4xl mx-auto">
+        {/* Header */}
+        <div className="text-center mb-16">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-600 to-blue-700 rounded-full shadow-2xl mb-6">
+            <TrendingUp className="h-12 w-12 text-white" />
+          </div>
+          <h3 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4">
+            Profit Sharing Levels
+          </h3>
+          <p className="text-xl text-gray-600">
+            Your Current Level:{" "}
+            <span className="text-3xl font-bold text-blue-600">
+              Level {currentLevel}
+            </span>
+          </p>
         </div>
 
-        {/* Main Card */}
-        <div className="bg-white rounded-3xl shadow-2xl p-8 md:p-12">
-          {/* Chart Icon */}
-          <div className="flex justify-center mb-10">
-            <span className="text-6xl">📈</span>
-          </div>
+        {/* Levels List */}
+        <div className="space-y-10">
+          {levels.map((lvl) => {
+            const isActive = lvl.active
+            const isCurrent = lvl.level === currentLevel
 
-          {/* Vertical Timeline Levels */}
-          <div className="relative">
-            {/* Connecting Line */}
-            <div className="absolute left-10 top-16 bottom-8 w-0.5 bg-gray-300"></div>
+            return (
+              <div
+                key={lvl.level}
+                className={`relative bg-white rounded-3xl shadow-lg border ${
+                  isActive ? "border-blue-200 shadow-xl" : "border-gray-200"
+                } p-8 transition-all duration-300 ${
+                  isActive ? "hover:shadow-2xl hover:-translate-y-1" : ""
+                }`}
+              >
+                {isCurrent && (
+                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-blue-600 to-blue-700 text-white px-8 py-2 rounded-full text-sm font-bold shadow-lg">
+                    CURRENT LEVEL
+                  </div>
+                )}
 
-            <div className="space-y-12">
-              {levels.map((level, index) => {
-                const isActive = index < activeLevels;
-
-                return (
-                  <div key={level.id} className="relative flex items-center justify-between">
-                    {/* Left: Badge + Connector */}
-                    <div className="flex items-center gap-6">
-                      <div className="relative z-10">
-                        <div className={`w-16 h-16 rounded-full flex items-center justify-center text-white font-bold text-xl shadow-lg ${
-                          isActive ? 'bg-blue-600' : 'bg-gray-400'
-                        }`}>
-                          {level.badge}
-                        </div>
-                      </div>
-
-                      {/* Bonus Text (only visible on larger screens or always if you prefer) */}
-                      <div className="hidden md:block">
-                        <p className="text-xl font-semibold text-gray-800">{level.bonus}</p>
-                        {level.directs && <p className="text-sm text-gray-600">{level.directs}</p>}
-                      </div>
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-8">
+                  <div className="flex items-center gap-8">
+                    <div
+                      className={`relative w-20 h-20 rounded-full flex items-center justify-center font-extrabold text-3xl shadow-xl
+                        ${
+                          isActive
+                            ? "bg-gradient-to-br from-blue-600 to-blue-700 text-white ring-4 ring-blue-100"
+                            : "bg-gray-200 text-gray-500"
+                        }
+                        ${isCurrent ? "scale-110" : ""}`}
+                    >
+                      {lvl.level}
                     </div>
 
-                    {/* Right: Locked Pill */}
-                    {!isActive && (
-                      <div className="bg-gray-200 text-gray-600 px-6 py-2 rounded-full text-sm font-medium">
-                        Locked
-                      </div>
-                    )}
+                    <div>
+                      <p className="text-2xl font-bold text-gray-900">
+                        Level {lvl.level} Profit Share
+                      </p>
+                      <p className="text-gray-600 mt-2 text-lg">
+                        Requires{" "}
+                        <span className="font-bold text-blue-600 text-xl">
+                          {lvl.required_directs}
+                        </span>{" "}
+                        Direct Referral{lvl.required_directs > 1 ? "s" : ""}
+                      </p>
+                    </div>
                   </div>
-                );
-              })}
-            </div>
-          </div>
 
-          {/* Optional Progress at Bottom */}
-          <div className="mt-12 text-center">
-            <p className="text-lg text-gray-700">
-              Unlocked: <span className="font-bold text-blue-600">{unlockedCount}/21</span> Levels
-            </p>
-          </div>
+                  <div className="text-center md:text-right">
+                    <p
+                      className={`text-5xl font-extrabold tracking-tight ${
+                        isActive ? "text-blue-600" : "text-gray-400"
+                      }`}
+                    >
+                      {lvl.percent}
+                    </p>
+
+                    <div className="flex items-center justify-center md:justify-end gap-3 mt-6">
+                      {isActive ? (
+                        <>
+                          <Unlock className="h-7 w-7 text-green-600" />
+                          <span className="text-green-600 font-bold text-lg uppercase tracking-wider">
+                            Active
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <Lock className="h-7 w-7 text-gray-400" />
+                          <span className="text-gray-400 font-bold text-lg uppercase tracking-wider">
+                            Locked
+                          </span>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+
+        <div className="text-center mt-16">
+          <p className="text-gray-600 text-lg max-w-2xl mx-auto">
+            Grow your direct team to unlock higher profit-sharing tiers and{" "}
+            <span className="font-bold text-blue-600">maximize your earnings</span>
+          </p>
         </div>
       </div>
     </div>
-  );
-};
-
-export default ProfitSharing;
+  )
+}

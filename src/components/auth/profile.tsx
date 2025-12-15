@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Card } from "../ui/card"
 import { Input } from "../ui/input"
 import { Button } from "../ui/button"
@@ -14,23 +14,147 @@ import {
 } from "lucide-react"
 import Logo from "../../assets/images/kubera-heading.png"
 
+interface ProfileState {
+  sponsorUsername: string
+  fullName: string
+  phone: string
+  email: string
+  password: string
+}
+
 export default function ProfilePage() {
-  // 🔹 SAME DATA STRUCTURE AS REGISTER PAGE
-  const [profile, setProfile] = useState({
-    sponsorUsername: "SPONSOR123",
-    fullName: "Deepakshi",
-    phone: "9876543210",
-    email: "deepakshi0201@gmail.com",
+  const [profile, setProfile] = useState<ProfileState>({
+    sponsorUsername: "",
+    fullName: "",
+    phone: "",
+    email: "",
     password: "",
   })
 
   const [isEditing, setIsEditing] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
+  // ==============================
+  // FETCH PROFILE
+  // ==============================
+  useEffect(() => {
+    const fetchProfile = async () => {
+      try {
+        const token = localStorage.getItem("auth_token")
+        if (!token) throw new Error("No auth token found")
+
+        const res = await fetch("https://api.kuberagroup.in/api/profile", {
+          headers: {
+            Accept: "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        })
+
+        if (!res.ok) throw new Error("Failed to load profile")
+
+        const data = await res.json()
+
+        // ✅ NULL SAFE STATE SET
+        setProfile({
+          sponsorUsername: data.user.username ?? "",
+          fullName: data.user.name ?? "",
+          phone: data.user.phone ?? "",
+          email: data.user.email ?? "",
+          password: "",
+        })
+      } catch (err: any) {
+        setError(err.message || "Something went wrong")
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchProfile()
+  }, [])
+
+  // ==============================
+  // HANDLE INPUT CHANGE
+  // ==============================
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
     setProfile((prev) => ({ ...prev, [name]: value }))
   }
 
+  // ==============================
+  // UPDATE PROFILE
+  // ==============================
+  const handleUpdateProfile = async () => {
+    setSaving(true)
+    setError(null)
+
+    try {
+      const token = localStorage.getItem("auth_token")
+      if (!token) throw new Error("No auth token found")
+
+      const res = await fetch(
+        "https://api.kuberagroup.in/api/profile/update",
+        {
+          method: "POST",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            name: profile.fullName,
+            phone: profile.phone,
+            password: profile.password || undefined,
+          }),
+        }
+      )
+
+      const data = await res.json()
+
+      if (!res.ok) {
+        throw new Error(data.message || "Update failed")
+      }
+
+      setProfile((prev) => ({
+        ...prev,
+        fullName: data.user.name ?? "",
+        phone: data.user.phone ?? "",
+        password: "",
+      }))
+
+      setIsEditing(false)
+    } catch (err: any) {
+      setError(err.message || "Failed to update profile")
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  // ==============================
+  // UI STATES
+  // ==============================
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-blue-50">
+        <p className="text-lg text-blue-600 animate-pulse">
+          Loading profile...
+        </p>
+      </div>
+    )
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-blue-50">
+        <p className="text-red-600">{error}</p>
+      </div>
+    )
+  }
+
+  // ==============================
+  // RENDER
+  // ==============================
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-blue-50 p-6">
       <div className="w-full max-w-lg mt-[-90px]">
@@ -48,10 +172,7 @@ export default function ProfilePage() {
         <Card className="p-8 shadow-xl border-blue-100">
           {/* Title + Edit */}
           <div className="flex justify-between items-center mb-6">
-            <div>
-              <h2 className="text-2xl font-bold">My Profile</h2>
-              
-            </div>
+            <h2 className="text-2xl font-bold">My Profile</h2>
 
             {!isEditing && (
               <Button
@@ -65,7 +186,6 @@ export default function ProfilePage() {
             )}
           </div>
 
-          {/* FORM */}
           <form className="space-y-5">
             {/* Sponsor Username */}
             <div>
@@ -75,7 +195,7 @@ export default function ProfilePage() {
               <div className="relative">
                 <UserPlus className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
                 <Input
-                  value={profile.sponsorUsername}
+                  value={profile.sponsorUsername || ""}
                   disabled
                   className="h-12 pl-12 bg-gray-100 cursor-not-allowed"
                 />
@@ -91,7 +211,7 @@ export default function ProfilePage() {
                 <User className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
                 <Input
                   name="fullName"
-                  value={profile.fullName}
+                  value={profile.fullName || ""}
                   disabled={!isEditing}
                   onChange={handleChange}
                   className="h-12 pl-12"
@@ -108,7 +228,7 @@ export default function ProfilePage() {
                 <Phone className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
                 <Input
                   name="phone"
-                  value={profile.phone}
+                  value={profile.phone || ""}
                   disabled={!isEditing}
                   onChange={handleChange}
                   className="h-12 pl-12"
@@ -124,14 +244,14 @@ export default function ProfilePage() {
               <div className="relative">
                 <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
                 <Input
-                  value={profile.email}
+                  value={profile.email || ""}
                   disabled
                   className="h-12 pl-12 bg-gray-100 cursor-not-allowed"
                 />
               </div>
             </div>
 
-            {/* Password (edit only) */}
+            {/* Password */}
             {isEditing && (
               <div>
                 <label className="text-sm font-semibold mb-2 block">
@@ -142,7 +262,7 @@ export default function ProfilePage() {
                   <Input
                     type="password"
                     name="password"
-                    value={profile.password}
+                    value={profile.password || ""}
                     onChange={handleChange}
                     placeholder="Enter new password"
                     className="h-12 pl-12"
@@ -155,10 +275,11 @@ export default function ProfilePage() {
             {isEditing && (
               <Button
                 type="button"
-                onClick={() => setIsEditing(false)}
+                onClick={handleUpdateProfile}
+                disabled={saving}
                 className="w-full h-12 bg-blue-600 hover:bg-blue-700"
               >
-                Update Profile
+                {saving ? "Updating..." : "Update Profile"}
               </Button>
             )}
           </form>
