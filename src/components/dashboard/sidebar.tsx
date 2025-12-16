@@ -7,17 +7,20 @@ import Logo from "../../assets/images/kubera-heading.png"
 
 import {
   LayoutDashboard,
-  DollarSign,
+  IndianRupee,
   Package,
   TrendingUp,
-  Users,
   Coins,
-  GitBranch,
-  CreditCard,
   User,
-  LogOut,
+  GitBranch,
+  DollarSign,
+  Users,
+  CreditCard,
+  Repeat,
+  Share2,
+  Network,
   X,
-  IndianRupee,
+  LogOut,
 } from "lucide-react"
 
 // PageType from App.tsx
@@ -25,17 +28,30 @@ import type { PageType } from "@/App"
 
 const sidebarItems: { icon: any; label: string; page: PageType }[] = [
   { icon: LayoutDashboard, label: "Dashboard", page: "dashboard" },
+
   { icon: IndianRupee, label: "New Deposit", page: "new-deposit" },
+
   { icon: Package, label: "Packages", page: "packages" },
+
   { icon: TrendingUp, label: "ROI Tracker", page: "roi" },
+
   { icon: Coins, label: "Profit Sharing", page: "profit-sharing" },
+
   { icon: User, label: "Direct Income", page: "direct-income" },
+
   { icon: GitBranch, label: "Harmony Income", page: "harmony-income" },
+
   { icon: DollarSign, label: "Ecosystem Income", page: "ecosystem-income" },
+
   { icon: Users, label: "Salary Income", page: "salary-income" },
+
   { icon: CreditCard, label: "Transactions", page: "transactions" },
-  { icon: User, label: "Referral", page: "referral" },
-  
+
+  { icon: Repeat, label: "Direct RI", page: "direct-recurring-income" },
+
+  { icon: Share2, label: "Referral", page: "referral" },
+
+  { icon: Network, label: "Genealogy Tree", page: "genealogy-tree" },
 ]
 
 const bottomItems: { icon: any; label: string; page: PageType }[] = [

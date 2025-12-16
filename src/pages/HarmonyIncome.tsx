@@ -31,7 +31,7 @@ export default function HarmonyIncome() {
           return
         }
 
-        const res = await fetch("https://api.kuberagroup.in/api/harmony-income", {
+        const res = await fetch("https:// api.kuberagroup.in/api/harmony-income", {
           headers: {
             Accept: "application/json",
             Authorization: `Bearer ${token}`,

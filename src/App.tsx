@@ -25,6 +25,8 @@ import EcosystemIncome from "@/pages/EcosystemIncome"
 // ✅ Import Profile Page
 import ProfilePage from "./components/auth/profile"
 import DirectIncome from "./pages/DirectIncome"
+import DirectIncome1 from "./pages/DirectRecurringIncome"
+import GenealogyTree from "./pages/GenealogyTree"
 
 export type PageType =
   | "dashboard"
@@ -41,7 +43,8 @@ export type PageType =
   | "ecosystem-income"
   | "profile" 
   | "direct-income" 
-
+  | "direct-recurring-income" 
+  | "genealogy-tree" 
 
 export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -89,6 +92,11 @@ export default function App() {
         return "profile"
         case "/direct-income":
         return "direct-income"
+           case "/direct-recurring-income":
+        return "direct-recurring-income"
+         case "/genealogy-tree":
+        return "genealogy-tree"
+        
       default:
         return "dashboard"
     }
@@ -140,6 +148,10 @@ export default function App() {
         return <ProfilePage />
         case "direct-income":
         return <DirectIncome />
+        case "direct-recurring-income":
+          return <DirectIncome1 />
+          case "genealogy-tree":
+          return <GenealogyTree />
       default:
         return <DashboardHome />
     }

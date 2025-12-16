@@ -7,15 +7,15 @@ import { Button } from "../ui/button"
 import { Input } from "../ui/input"
 import { Card } from "../ui/card"
 import { useAuth } from "../../hooks/use-auth"
-import { Building2, Sparkles, TrendingUp, Shield, Mail, Lock } from "lucide-react"
+import { Building2, Sparkles, TrendingUp, Shield, User, Lock } from "lucide-react"
 import Logo from "@/assets/images/kubera-heading.png"
-import BGImage from "@/assets/images/IMG2.jpeg" 
+import BGImage from "@/assets/images/IMG2.jpeg"
 
 export default function LoginForm() {
   const { login } = useAuth()
   const navigate = useNavigate()
 
-  const [formData, setFormData] = useState({ email: "", password: "" })
+  const [formData, setFormData] = useState({ sponsorUsername: "", password: "" })
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
 
@@ -31,7 +31,8 @@ export default function LoginForm() {
     setError("")
 
     try {
-      await login(formData.email, formData.password)
+      // Login using sponsorUsername instead of email
+      await login(formData.sponsorUsername, formData.password)
       navigate("/dashboard")
     } catch (err: any) {
       setError(err.message || "Login failed")
@@ -71,8 +72,6 @@ export default function LoginForm() {
                 Access your premium real estate investments and track your returns with India's most trusted real estate
                 investment platform.
               </p>
-
-             
             </div>
           </div>
 
@@ -113,14 +112,14 @@ export default function LoginForm() {
 
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Sponsor Username</label>
                 <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
+                  <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
                   <Input
-                    type="email"
-                    name="email"
-                    placeholder="your@email.com"
-                    value={formData.email}
+                    type="text"
+                    name="sponsorUsername"
+                    placeholder="Enter sponsor username"
+                    value={formData.sponsorUsername}
                     onChange={handleChange}
                     required
                     className="h-12 pl-12 rounded-xl border-gray-300 shadow-inner focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-300"
@@ -160,14 +159,7 @@ export default function LoginForm() {
             </form>
 
             <div className="mt-8 space-y-4">
-              <div className="text-center">
-                {/* <Link
-                  to="/forgot-password"
-                  className="text-sm text-blue-600 hover:text-blue-700 font-medium transition-colors"
-                >
-                  Forgot your password?
-                </Link> */}
-              </div>
+              <div className="text-center" />
 
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">

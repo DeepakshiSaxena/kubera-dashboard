@@ -21,7 +21,7 @@ const EcosystemIncome: FC = () => {
         const token = localStorage.getItem("auth_token")
 
         const res = await fetch(
-          "https://api.kuberagroup.in/api/ecosystem-income",
+          "https:// api.kuberagroup.in/api/ecosystem-income",
           {
             headers: {
               Accept: "application/json",

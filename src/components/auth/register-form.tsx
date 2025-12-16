@@ -17,7 +17,7 @@ import {
 import BGImage from "@/assets/images/IMG2.jpeg"
 import Logo from "@/assets/images/kubera-heading.png"
 
-const API_BASE = "https://api.kuberagroup.in/api"
+const API_BASE = "https:// api.kuberagroup.in/api"
 
 export default function RegisterForm() {
   const [formData, setFormData] = useState({
@@ -90,22 +90,16 @@ export default function RegisterForm() {
     e.preventDefault()
     setError("")
     setSuccess("")
-
-    if (sponsorStatus.exists === false && formData.sponsorUsername) {
-      setError("Please enter a valid sponsor username")
-      return
-    }
-
-    if (formData.password !== formData.confirmPassword) {
-      setError("Passwords do not match")
-      return
-    }
-
     setLoading(true)
+  
     try {
-      const response = await fetch(`${API_BASE}/register`, {
+      // 1️⃣ REGISTER
+      const res = await fetch(`${API_BASE}/register`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
         body: JSON.stringify({
           referral_code: formData.sponsorUsername || null,
           name: formData.fullName,
@@ -114,23 +108,53 @@ export default function RegisterForm() {
           password: formData.password,
         }),
       })
-
-      const data = await response.json()
-
-      if (!response.ok) {
-        setError(data?.message || "Registration failed.")
+  
+      const registerData = await res.json()
+  
+      if (!res.ok) {
+        setError(registerData.message || "Registration failed")
         return
       }
-
-      setSuccess("Account created successfully! Redirecting to login...")
-      setTimeout(() => (window.location.href = "/login"), 2000)
+  
+      // 2️⃣ AUTO LOGIN
+      const loginRes = await fetch(`${API_BASE}/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          login: formData.email, 
+          password: formData.password,
+        }),
+      })
+  
+      const loginData = await loginRes.json()
+  
+      if (!loginRes.ok) {
+        setError("Registered but auto-login failed")
+        return
+      }
+  
+      // 3️⃣ SAVE SAME TOKEN KEY AS DASHBOARD
+      localStorage.setItem("auth_token", loginData.token)
+      localStorage.setItem("user", JSON.stringify(loginData.user))
+  
+      // 4️⃣ SUCCESS MESSAGE
+      setSuccess("Registration successful! Redirecting...")
+  
+      // 5️⃣ REDIRECT (React way)
+      setTimeout(() => {
+        window.location.href = "/dashboard"
+      }, 1000)
+  
     } catch (err: any) {
-      setError(err.message || "Registration failed.")
+      setError(err.message || "Something went wrong")
     } finally {
       setLoading(false)
     }
   }
-
+  
   return (
     <div
       className="flex h-screen overflow-hidden bg-cover bg-center"

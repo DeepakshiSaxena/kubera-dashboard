@@ -10,7 +10,7 @@ import { Card } from "@/components/ui/card"
 import Link from "next/link"
 import { Building2, Lock, Mail, ArrowRight, Sparkles } from "lucide-react"
 
-const API_BASE = "https://api.kuberagroup.in/api"
+const API_BASE = "https:// api.kuberagroup.in/api"
 
 export default function LoginPage() {
   const [formData, setFormData] = useState({

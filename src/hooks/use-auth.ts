@@ -25,7 +25,7 @@ interface AuthContextType {
   logout: () => Promise<void>
 }
 
-const API_BASE = "https://api.kuberagroup.in/api"
+const API_BASE = "https:// api.kuberagroup.in/api"
 
 export function useAuth(): AuthContextType {
   const [user, setUser] = useState<User | null>(null)

@@ -13,8 +13,14 @@ interface RequestOptions {
   headers?: Record<string, string>
 }
 
-export const api = async <T = any>(endpoint: string, options: RequestOptions = {}): Promise<T> => {
-  const token = typeof window !== "undefined" ? localStorage.getItem("auth_token") : null
+export const api = async <T = any>(
+  endpoint: string,
+  options: RequestOptions = {}
+): Promise<T> => {
+  const token =
+    typeof window !== "undefined"
+      ? localStorage.getItem("auth_token")
+      : null
 
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -45,7 +51,8 @@ export const api = async <T = any>(endpoint: string, options: RequestOptions = {
   return data.data || data
 }
 
-// Auth Services
+/* ===================== AUTH SERVICES ===================== */
+
 export const authApi = {
   register: (payload: {
     name: string
@@ -56,31 +63,33 @@ export const authApi = {
     referred_by?: string
   }) => api("/register", { method: "POST", body: payload }),
 
-  login: (payload: { email: string; password: string }) => api("/login", { method: "POST", body: payload }),
+  login: (payload: { email: string; password: string }) =>
+    api("/login", { method: "POST", body: payload }),
 
   logout: () => api("/logout", { method: "POST" }),
 
-  getProfile: () => api("/user/profile"),
+  getProfile: () => api("/profile"),
 
-  updateProfile: (payload: any) => api("/user/profile", { method: "PUT", body: payload }),
+  updateProfile: (payload: any) =>
+    api("/profile/update", { method: "POST", body: payload }),
 }
 
-// User Services
+/* ===================== USER SERVICES ===================== */
+
 export const userApi = {
-  getDashboard: () => api("/user/dashboard"),
+  getDashboard: () => api("/dashboard"),
 
-  getWalletBalance: () => api("/user/wallet-balance"),
+  getReferrals: () => api("/referral/dashboard"),
 
-  getReferrals: () => api("/user/referrals"),
+  getDirects: () => api("/direct-income"),
 
-  getDirects: () => api("/user/directs"),
+  getRankRewards: () => api("/my/ranks"),
 
-  getRankRewards: () => api("/user/rank-rewards"),
-
-  getEcosystemIncome: () => api("/user/ecosystem-income"),
+  getEcosystemIncome: () => api("/ecosystem-income"),
 }
 
-// Deposit Services
+/* ===================== DEPOSIT SERVICES ===================== */
+
 export const depositApi = {
   create: (payload: { amount: number }) =>
     api("/deposit/create", { method: "POST", body: payload }),
@@ -88,28 +97,20 @@ export const depositApi = {
   list: () => api("/deposit/my"),
 }
 
+/* ===================== ROI SERVICES ===================== */
 
-// ROI Services
 export const roiApi = {
-  getPayouts: () => api("/roi/payouts"),
-
-  getPayoutHistory: () => api("/roi/payout-history"),
-
-  getRoiStats: () => api("/roi/stats"),
+  getMonthlyChart: () => api("/roi-monthly-chart"),
 }
 
-// Referral Services
+/* ===================== REFERRAL SERVICES ===================== */
+
 export const referralApi = {
-  getIncome: () => api("/referral/income"),
-
-  getIncomeHistory: () => api("/referral/income-history"),
-
-  getWeeklyPayouts: () => api("/referral/weekly-payouts"),
-
-  getPendingPayouts: () => api("/referral/pending-payouts"),
+  getIncome: () => api("/referral/incomes"),
 }
 
-// Transaction Services
+/* ===================== TRANSACTION SERVICES ===================== */
+
 export const transactionApi = {
   list: () => api("/transactions"),
 
@@ -118,13 +119,18 @@ export const transactionApi = {
   getByType: (type: string) => api(`/transactions?type=${type}`),
 }
 
-// Income Services
+/* ===================== INCOME SERVICES ===================== */
+
 export const incomeApi = {
-  getProfitSharing: () => api("/income/profit-sharing"),
+  getProfitSharing: () => api("/profit-sharing"),
 
-  getEcosystem: () => api("/income/ecosystem"),
+  getHarmonyIncome: () => api("/harmony-income"),
 
-  getTotalIncome: () => api("/income/total"),
+  getEcosystem: () => api("/ecosystem-income"),
+}
 
-  getIncomeBreakdown: () => api("/income/breakdown"),
+/* ===================== ✅ SALARY SERVICES (NEW) ===================== */
+
+export const salaryApi = {
+  getSubscriptions: () => api("/salary/subscriptions"),
 }
