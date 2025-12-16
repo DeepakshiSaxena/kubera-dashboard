@@ -17,7 +17,7 @@ import {
 import BGImage from "@/assets/images/IMG2.jpeg"
 import Logo from "@/assets/images/kubera-heading.png"
 
-const API_BASE = "https://api.kuberagroup.in/api"
+const API_BASE = "https://kubera-group.test/api"
 
 export default function RegisterForm() {
   const [formData, setFormData] = useState({

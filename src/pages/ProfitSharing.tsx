@@ -31,7 +31,7 @@ export default function ProfitSharing() {
           return
         }
 
-        const res = await fetch("https:// api.kuberagroup.in/api/profit-sharing", {
+        const res = await fetch("https:// https://api.kuberagroup.in/api/api/profit-sharing", {
           headers: {
             Accept: "application/json",
             Authorization: `Bearer ${token}`, // ✅ FIXED

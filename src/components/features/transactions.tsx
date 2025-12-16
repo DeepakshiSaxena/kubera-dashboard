@@ -37,7 +37,7 @@ export default function PremiumTransactions() {
         const token = localStorage.getItem("auth_token")
         if (!token) throw new Error("Authentication token not found")
 
-        const res = await fetch("https:// api.kuberagroup.in/api/dashboard", {
+        const res = await fetch("https:// https://api.kuberagroup.in/api/api/dashboard", {
           headers: {
             Accept: "application/json",
             Authorization: `Bearer ${token}`,
