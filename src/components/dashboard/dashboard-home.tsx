@@ -33,7 +33,7 @@ export default function DashboardHome({ currentPage = "dashboard" }: DashboardHo
         const token = localStorage.getItem("auth_token")
         if (!token) throw new Error("No auth token found. Please login.")
 
-        const res = await fetch("https:// https://api.kuberagroup.in/api/api/dashboard", {
+        const res = await fetch("https://api.kuberagroup.in/api/dashboard", {
           headers: {
             Accept: "application/json",
             Authorization: `Bearer ${token}`,

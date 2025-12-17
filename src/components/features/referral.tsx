@@ -30,7 +30,7 @@ export default function PremiumReferralProgram() {
         if (!token) throw new Error("Please login again")
 
         const res = await fetch(
-          "https:// https://api.kuberagroup.in/api/api/referral/dashboard",
+          "https://api.kuberagroup.in/api/referral/dashboard",
           {
             headers: {
               Accept: "application/json",

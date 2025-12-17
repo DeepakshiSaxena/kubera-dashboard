@@ -1,27 +1,31 @@
 "use client"
 
-import type React from "react"
 import { useState } from "react"
-import { Link, useNavigate } from "react-router-dom"
+import { useNavigate, Link } from "react-router-dom"
 import { Button } from "../ui/button"
 import { Input } from "../ui/input"
 import { Card } from "../ui/card"
+import { User, Lock } from "lucide-react"
 import { useAuth } from "../../hooks/use-auth"
-import { Building2, Sparkles, TrendingUp, Shield, User, Lock } from "lucide-react"
 import Logo from "@/assets/images/kubera-heading.png"
-import BGImage from "@/assets/images/IMG2.jpeg"
+
+// Choose one blue-toned luxury building image
+const backgroundImage = "https://thumbs.6sqft.com/wp-content/uploads/2022/01/25130045/Flatiron-House-Hummingbird-Dusk.jpg"
 
 export default function LoginForm() {
-  const { login } = useAuth()
   const navigate = useNavigate()
+  const { login } = useAuth()
 
-  const [formData, setFormData] = useState({ sponsorUsername: "", password: "" })
+  const [formData, setFormData] = useState({
+    username: "",
+    password: "",
+  })
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
+    setFormData(prev => ({ ...prev, [name]: value }))
     setError("")
   }
 
@@ -31,158 +35,102 @@ export default function LoginForm() {
     setError("")
 
     try {
-      // Login using sponsorUsername instead of email
-      await login(formData.sponsorUsername, formData.password)
+      await login(formData.username, formData.password)
       navigate("/dashboard")
     } catch (err: any) {
-      setError(err.message || "Login failed")
-      console.error("Login error:", err)
+      setError(err.message || "Invalid credentials")
     } finally {
       setLoading(false)
     }
   }
 
   return (
-    <div
-      className="flex h-screen overflow-hidden bg-cover bg-center"
-      style={{ backgroundImage: `url(${BGImage})` }}
-    >
-      {/* Left Panel - Brand & Info */}
-      <div className="hidden lg:flex lg:w-1/2 p-12 flex-col justify-between relative">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/30 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-blue-400/30 rounded-full blur-3xl animate-pulse" />
+    <div className="flex h-screen overflow-hidden relative">
+      <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${backgroundImage})` }} />
+      <div className="absolute inset-0 bg-black/70" />
 
-        <div className="relative z-10 h-full flex flex-col justify-between text-white">
-          <div>
-            <div className="flex items-center gap-3 mb-16">
-              <div className="w-16 h-16 bg-white rounded-xl flex items-center justify-center shadow-xl">
-                <img src={Logo} alt="Kubera Group Logo" className="h-10 w-auto" />
-              </div>
-              <div>
-                <h1 className="text-white font-bold text-xl">Kubera Group</h1>
-                <p className="text-blue-100 text-sm">Premium Real Estate</p>
-              </div>
-            </div>
+      {/* Logo */}
+      <div className="absolute top-8 left-8 z-20">
+        <img src={Logo} alt="Kubera" className="h-16 md:h-20" />
+      </div>
 
-            <div className="max-w-md">
-              <h2 className="text-white font-bold text-4xl mb-6 leading-tight animate-fadeIn">
-                Welcome to Your Investment Portal
-              </h2>
-              <p className="text-blue-100 text-lg leading-relaxed mb-12">
-                Access your premium real estate investments and track your returns with India's most trusted real estate
-                investment platform.
-              </p>
-            </div>
+      <div className="relative z-10 flex flex-1 flex-col md:flex-row">
+        {/* Left Side: Branding & About (hidden on mobile) */}
+        <div className="hidden md:flex md:w-1/2 flex-col justify-center px-12 text-white space-y-12">
+          <div className="max-w-lg">
+            <h1 className="text-6xl md:text-7xl font-bold mb-4 text-blue-300">KUBERA</h1>
+            <p className="text-2xl">Premium Real Estate Investment</p>
           </div>
 
-          <div className="relative z-10 grid grid-cols-3 gap-6 mt-8">
-            <div className="flex items-center gap-2">
-              <Shield className="w-5 h-5 text-blue-300" />
-              <span className="text-sm text-blue-100">Secure Platform</span>
+          <div className="max-w-lg space-y-8 text-xl">
+            <div className="flex items-start gap-4">
+              <div className="mt-1 w-10 h-10 rounded-full bg-blue-600/30 border-2 border-blue-400 flex items-center justify-center text-blue-300">↑</div>
+              <div>
+                <h3 className="font-semibold text-white">Higher Returns</h3>
+                <p className="opacity-90">Investors earn better interest than bank rates</p>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-blue-300" />
-              <span className="text-sm text-blue-100">Verified Projects</span>
+
+            <div className="flex items-start gap-4">
+              <div className="mt-1 w-10 h-10 rounded-full bg-blue-600/30 border-2 border-blue-400 flex items-center justify-center text-blue-300">⚡</div>
+              <div>
+                <h3 className="font-semibold text-white">Faster Funding</h3>
+                <p className="opacity-90">Builders get flexible capital without delays</p>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-blue-300" />
-              <span className="text-sm text-blue-100">24/7 Support</span>
+
+            <div className="flex items-start gap-4">
+              <div className="mt-1 w-10 h-10 rounded-full bg-blue-600/30 border-2 border-blue-400 flex items-center justify-center text-blue-300">🔒</div>
+              <div>
+                <h3 className="font-semibold text-white">Win-Win Security</h3>
+                <p className="opacity-90">Asset-backed growth for all</p>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Right Panel - Login Form */}
-      <div className="flex-1 flex items-center justify-center bg-transparent p-6 lg:p-12">
-        <div className="w-full max-w-md h-full flex flex-col justify-center">
-          <div className="lg:hidden mb-8 text-center text-white">
-            <div className="inline-flex items-center gap-2 mb-4">
-              <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center shadow-md">
-                <Building2 className="w-6 h-6 text-white" />
-              </div>
-            </div>
-            <h1 className="text-2xl font-bold">Kubera Group</h1>
-          </div>
-
-          <Card className="p-8 lg:p-10 border-blue-100 shadow-2xl bg-white rounded-2xl flex-1 flex flex-col justify-center">
-            <div className="mb-8 text-center">
-              <h2 className="text-3xl font-bold text-gray-900 mb-2">Welcome Back</h2>
-              <p className="text-gray-600">Sign in to access your investment dashboard</p>
+        {/* Right Side: Login Card */}
+        <div className="flex items-center justify-center w-full md:w-1/2 p-6">
+          <Card className="w-full max-w-md p-10 rounded-3xl shadow-2xl bg-white/95 backdrop-blur border border-blue-200">
+            <div className="text-center mb-8">
+              <h2 className="text-4xl font-bold text-blue-800">Welcome Back</h2>
+              <p className="text-gray-600 mt-2">Access your exclusive member dashboard</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Sponsor Username</label>
-                <div className="relative">
-                  <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                  <Input
-                    type="text"
-                    name="sponsorUsername"
-                    placeholder="Enter sponsor username"
-                    value={formData.sponsorUsername}
-                    onChange={handleChange}
-                    required
-                    className="h-12 pl-12 rounded-xl border-gray-300 shadow-inner focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-300"
-                  />
-                </div>
+              <InputBlock icon={<User className="text-blue-600" />} name="username" placeholder="Enter your user code" value={formData.username} onChange={handleChange} />
+              <InputBlock icon={<Lock className="text-blue-600" />} name="password" type="password" placeholder="Enter your password" value={formData.password} onChange={handleChange} />
+
+              <div className="flex items-center justify-between text-sm text-gray-600">
+                <label className="flex items-center gap-2">
+                  <input type="checkbox" className="accent-blue-600" />
+                  Remember me
+                </label>
+                <a href="#" className="hover:underline">Forgot password?</a>
               </div>
 
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Password</label>
-                <div className="relative">
-                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
-                  <Input
-                    type="password"
-                    name="password"
-                    placeholder="Enter your password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    required
-                    className="h-12 pl-12 rounded-xl border-gray-300 shadow-inner focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-300"
-                  />
-                </div>
-              </div>
+              {error && <p className="text-red-600 text-center">{error}</p>}
 
-              {error && (
-                <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700 animate-shake">
-                  {error}
-                </div>
-              )}
-
-              <Button
-                type="submit"
-                disabled={loading}
-                className="w-full h-12 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold transition-all duration-300 shadow-lg hover:shadow-2xl"
-              >
-                {loading ? "Signing In..." : "Sign In"}
+              <Button disabled={loading} className="w-full h-14 text-lg font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white">
+                {loading ? "Signing In..." : "SIGN IN"}
               </Button>
             </form>
 
-            <div className="mt-8 space-y-4">
-              <div className="text-center" />
-
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-gray-200" />
-                </div>
-                <div className="relative flex justify-center text-sm">
-                  <span className="px-4 bg-white text-gray-500">Don't have an account?</span>
-                </div>
-              </div>
-
-              <div className="text-center">
-                <Link
-                  to="/register"
-                  className="inline-flex items-center justify-center gap-2 font-semibold text-blue-600 hover:text-blue-700 transition-colors"
-                >
-                  Create Account
-                  <span aria-hidden="true">→</span>
-                </Link>
-              </div>
-            </div>
+            <p className="text-center text-sm mt-8 text-gray-600">
+              Don’t have an account? <Link to="/register" className="text-blue-600 font-bold hover:underline">Create Account</Link>
+            </p>
           </Card>
         </div>
       </div>
+    </div>
+  )
+}
+
+function InputBlock({ icon, ...props }: any) {
+  return (
+    <div className="relative">
+      <span className="absolute left-4 top-1/2 -translate-y-1/2 z-10 text-blue-600">{icon}</span>
+      <Input {...props} required className="h-14 pl-14 rounded-xl border-blue-300 focus:border-blue-600" />
     </div>
   )
 }

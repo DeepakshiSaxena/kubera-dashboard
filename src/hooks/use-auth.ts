@@ -7,7 +7,6 @@ interface User {
   name: string
   email: string
   phone: string
-  is_admin: number
   referral_code: string
   referred_by: number | null
   status: string
@@ -20,12 +19,12 @@ interface User {
 interface AuthContextType {
   user: User | null
   loading: boolean
-  login: (email: string, password: string) => Promise<void>
+  login: (loginCode: string, password: string) => Promise<void>
   register: (data: any) => Promise<void>
-  logout: () => Promise<void>
+  logout: () => void
 }
 
-const API_BASE = "https:// https://api.kuberagroup.in/api/api"
+const API_BASE = "https://api.kuberagroup.in/api"
 
 export function useAuth(): AuthContextType {
   const [user, setUser] = useState<User | null>(null)
@@ -45,57 +44,66 @@ export function useAuth(): AuthContextType {
   }, [])
 
   // ✅ LOGIN
-  const login = async (email: string, password: string) => {
+  const login = async (loginCode: string, password: string) => {
     const response = await fetch(`${API_BASE}/login`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-      },
-      body: JSON.stringify({
-        login: email, 
-        password,
-      }),
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ login: loginCode, password }),
     })
-  
-    const text = await response.text()
-    const data = JSON.parse(text)
-  
-    if (!response.ok) {
-      throw new Error(data.message || "Login failed")
-    }
-  
+
+    const data = await response.json()
+    if (!response.ok) throw new Error(data.message || "Login failed")
+
     localStorage.setItem("user", JSON.stringify(data.user))
     localStorage.setItem("auth_token", data.token)
     setUser(data.user)
   }
-  
 
   // ✅ REGISTER
-  const register = async (data: any) => {
-    const response = await fetch(`${API_BASE}/register`, {
+  const register = async (formData: any) => {
+    // 1️⃣ Check if username/email already exists
+    const checkRes = await fetch(`${API_BASE}/check-user`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-      },
-      body: JSON.stringify(data),
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ email: formData.email, phone: formData.phone }),
     })
-
-    const text = await response.text()
-    const responseData = JSON.parse(text)
-
-    if (!response.ok) {
-      throw new Error(responseData.message || "Registration failed")
+    const checkData = await checkRes.json()
+    if (!checkRes.ok) {
+      throw new Error(checkData.message || "User already exists")
     }
 
-    localStorage.setItem("user", JSON.stringify(responseData.user))
-    localStorage.setItem("auth_token", responseData.token)
-    setUser(responseData.user)
+    // 2️⃣ Register new user
+    const payload = {
+      name: formData.fullName,
+      email: formData.email,
+      phone: formData.phone,
+      password: formData.password,
+      password_confirmation: formData.confirmPassword,
+      referral_code: formData.sponsorUsername, // sponsor code
+    }
+
+    const registerRes = await fetch(`${API_BASE}/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload),
+    })
+
+    const registerData = await registerRes.json()
+    if (!registerRes.ok) {
+      if (registerData.errors) {
+        const firstError = Object.values(registerData.errors)[0] as string[]
+        throw new Error(firstError[0])
+      } else {
+        throw new Error(registerData.message || "Registration failed")
+      }
+    }
+
+    // 3️⃣ Auto-login using **sponsor code** + **user password**
+    await login(formData.sponsorUsername, formData.password)
   }
 
   // ✅ LOGOUT
-  const logout = async () => {
+  const logout = () => {
     localStorage.removeItem("user")
     localStorage.removeItem("auth_token")
     setUser(null)

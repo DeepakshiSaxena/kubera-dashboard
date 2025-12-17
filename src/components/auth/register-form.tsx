@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { Button } from "../ui/button"
 import { Input } from "../ui/input"
 import { Card } from "../ui/card"
@@ -11,15 +11,20 @@ import {
   Mail,
   Lock,
   UserCheck,
-  CheckCircle,
-  XCircle,
+  ArrowUp,
+  Zap,
+  Shield,
 } from "lucide-react"
-import BGImage from "@/assets/images/IMG2.jpeg"
 import Logo from "@/assets/images/kubera-heading.png"
+
+// Updated background: Elegant blue-toned dusk skyline with modern high-rises and water reflection
+const backgroundImage = "https://rent.brookfieldproperties.com/wp-content/uploads/2024/05/JohnColePhoto-Bellslip-FinalEdits-98_Web.jpg"
 
 const API_BASE = "https://api.kuberagroup.in/api"
 
 export default function RegisterForm() {
+  const navigate = useNavigate()
+
   const [formData, setFormData] = useState({
     sponsorUsername: "",
     fullName: "",
@@ -29,72 +34,31 @@ export default function RegisterForm() {
     confirmPassword: "",
   })
 
-  const [sponsorStatus, setSponsorStatus] = useState<{
-    loading: boolean
-    exists: boolean | null
-    name: string
-  }>({
-    loading: false,
-    exists: null,
-    name: "",
-  })
-
   const [error, setError] = useState("")
   const [success, setSuccess] = useState("")
   const [loading, setLoading] = useState(false)
 
-  const checkSponsor = async (code: string) => {
-    if (!code) {
-      setSponsorStatus({ loading: false, exists: null, name: "" })
-      return
-    }
-
-    setSponsorStatus({ loading: true, exists: null, name: "" })
-
-    try {
-      const response = await fetch(`${API_BASE}/referralcheck`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code }),
-      })
-
-      if (!response.ok) {
-        setSponsorStatus({ loading: false, exists: false, name: "" })
-        return
-      }
-
-      const data = await response.json()
-      setSponsorStatus({
-        loading: false,
-        exists: true,
-        name: data?.referrer_name ?? "",
-      })
-    } catch {
-      setSponsorStatus({ loading: false, exists: false, name: "" })
-    }
-  }
-
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
+    setFormData(prev => ({ ...prev, [name]: value }))
     setError("")
     setSuccess("")
-
-    if (name === "sponsorUsername") {
-      clearTimeout((window as any).sponsorTimer)
-      ;(window as any).sponsorTimer = setTimeout(() => checkSponsor(value), 600)
-    }
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setLoading(true)
     setError("")
     setSuccess("")
-    setLoading(true)
-  
+
+    if (formData.password !== formData.confirmPassword) {
+      setError("Passwords do not match")
+      setLoading(false)
+      return
+    }
+
     try {
-      // 1️⃣ REGISTER
-      const res = await fetch(`${API_BASE}/register`, {
+      const registerRes = await fetch(`${API_BASE}/register`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -106,17 +70,16 @@ export default function RegisterForm() {
           phone: formData.phone,
           email: formData.email,
           password: formData.password,
+          password_confirmation: formData.confirmPassword,
         }),
       })
-  
-      const registerData = await res.json()
-  
-      if (!res.ok) {
-        setError(registerData.message || "Registration failed")
-        return
+
+      const registerData = await registerRes.json()
+
+      if (!registerRes.ok) {
+        throw new Error(registerData.message || "Registration failed")
       }
-  
-      // 2️⃣ AUTO LOGIN
+
       const loginRes = await fetch(`${API_BASE}/login`, {
         method: "POST",
         headers: {
@@ -124,144 +87,108 @@ export default function RegisterForm() {
           Accept: "application/json",
         },
         body: JSON.stringify({
-          login: formData.email, 
+          login: registerData.user.user_code,
           password: formData.password,
         }),
       })
-  
+
       const loginData = await loginRes.json()
-  
+
       if (!loginRes.ok) {
-        setError("Registered but auto-login failed")
-        return
+        throw new Error("Registered but auto-login failed")
       }
-  
-      // 3️⃣ SAVE SAME TOKEN KEY AS DASHBOARD
+
       localStorage.setItem("auth_token", loginData.token)
       localStorage.setItem("user", JSON.stringify(loginData.user))
-  
-      // 4️⃣ SUCCESS MESSAGE
+
       setSuccess("Registration successful! Redirecting...")
-  
-      // 5️⃣ REDIRECT (React way)
-      setTimeout(() => {
-        window.location.href = "/dashboard"
-      }, 1000)
-  
+      setTimeout(() => navigate("/dashboard"), 1000)
+
     } catch (err: any) {
       setError(err.message || "Something went wrong")
     } finally {
       setLoading(false)
     }
   }
-  
+
   return (
-    <div
-      className="flex h-screen overflow-hidden bg-cover bg-center"
-      style={{ backgroundImage: `url(${BGImage})` }}
-    >
-      {/* Left Panel - Brand & Info */}
-      <div className="hidden lg:flex lg:w-1/2 p-12 flex-col justify-between relative">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-blue-500/30 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-blue-400/30 rounded-full blur-3xl animate-pulse" />
+    <div className="flex h-screen overflow-hidden relative">
+      <div className="absolute inset-0 bg-cover bg-center" style={{ backgroundImage: `url(${backgroundImage})` }} />
+      <div className="absolute inset-0 bg-black/70" />
 
-        <div className="relative z-10 h-full flex flex-col justify-between text-white">
-          <div>
-            <div className="flex items-center gap-3 mb-16">
-              <div className="w-16 h-16 bg-white rounded-xl flex items-center justify-center shadow-xl">
-                <img src={Logo} alt="Kubera Group Logo" className="h-10 w-auto" />
-              </div>
-              <div>
-                <h1 className="text-white font-bold text-xl">Kubera Group</h1>
-                <p className="text-blue-100 text-sm">Premium Real Estate</p>
-              </div>
-            </div>
-
-            <div className="max-w-md">
-              <h2 className="text-white font-bold text-4xl mb-6 leading-tight animate-fadeIn">
-                Join Kubera Today
-              </h2>
-              <p className="text-blue-100 text-lg leading-relaxed mb-12">
-                Create your account and access premium real estate investment opportunities.
-              </p>
-              
-            </div>
-            
-          </div>
-        </div>
+      {/* Logo */}
+      <div className="absolute top-8 left-8 z-20">
+        <img src={Logo} alt="Kubera" className="h-16 md:h-20" />
       </div>
 
-
-      {/* Right Panel - Register Form */}
-      <div className="flex-1 flex items-center justify-center bg-transparent p-6 lg:p-12">
-        <div className="w-full max-w-md h-full flex flex-col justify-center">
-          <div className="lg:hidden mb-8 text-center text-white">
-            <h1 className="text-2xl font-bold">Kubera Group</h1>
+      <div className="relative z-10 flex flex-1 flex-col md:flex-row">
+        {/* Left Side: Branding & Benefits (hidden on mobile) */}
+        <div className="hidden md:flex md:w-1/2 flex-col justify-center px-12 text-white space-y-12">
+          <div className="max-w-lg">
+            <h1 className="text-6xl md:text-7xl font-bold mb-4 text-blue-300">KUBERA</h1>
+            <p className="text-2xl">Premium Real Estate Opportunities</p>
           </div>
 
-          <Card className="p-8 lg:p-10 border-blue-100 shadow-2xl bg-white rounded-2xl flex-1 flex flex-col justify-center overflow-y-auto">
-            <div className="mb-6 text-center">
-              <h2 className="text-3xl mt-20 font-bold text-gray-900 mb-2">Create Account</h2>
-              <p className="text-gray-600">Join Kubera and start investing</p>
+          <div className="max-w-lg space-y-8 text-xl">
+            <div className="flex items-start gap-4">
+              <div className="mt-1 w-12 h-12 rounded-full bg-blue-600/30 border-2 border-blue-400 flex items-center justify-center">
+                <ArrowUp className="w-6 h-6 text-blue-300" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-white">Higher Returns</h3>
+                <p className="opacity-90">Better interest than traditional bank rates</p>
+              </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5">
-              {/* Sponsor */}
-              <div>
-                <label className="flex items-center gap-2 text-sm font-semibold mb-2">
-                  <UserCheck className="h-5 w-5 text-blue-600" />
-                  Sponsor Username
-                </label>
-                <div className="relative">
-                  <UserCheck className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
-                  <Input
-                    name="sponsorUsername"
-                    placeholder="Enter sponsor username"
-                    value={formData.sponsorUsername}
-                    onChange={handleChange}
-                    className="h-12 pl-12 rounded-xl"
-                  />
-                </div>
-                <div className="mt-2 flex items-center gap-2 text-sm">
-                  {sponsorStatus.loading && <span className="text-blue-600">Checking sponsor…</span>}
-                  {sponsorStatus.exists && (
-                    <span className="flex items-center gap-1 text-green-600">
-                      <CheckCircle className="h-4 w-4" />
-                      {sponsorStatus.name}
-                    </span>
-                  )}
-                  {sponsorStatus.exists === false && formData.sponsorUsername && (
-                    <span className="flex items-center gap-1 text-red-600">
-                      <XCircle className="h-4 w-4" />
-                      Invalid sponsor username
-                    </span>
-                  )}
-                </div>
+            <div className="flex items-start gap-4">
+              <div className="mt-1 w-12 h-12 rounded-full bg-blue-600/30 border-2 border-blue-400 flex items-center justify-center">
+                <Zap className="w-6 h-6 text-blue-300" />
               </div>
+              <div>
+                <h3 className="font-semibold text-white">Faster Funding</h3>
+                <p className="opacity-90">Flexible capital without bank delays</p>
+              </div>
+            </div>
 
-              {/* Input Fields */}
-              <InputBlock icon={<User />} name="fullName" placeholder="Full Name" value={formData.fullName} onChange={handleChange} />
-              <InputBlock icon={<Phone />} name="phone" placeholder="Phone Number" value={formData.phone} onChange={handleChange} />
-              <InputBlock icon={<Mail />} name="email" type="email" placeholder="Email Address" value={formData.email} onChange={handleChange} />
-              <InputBlock icon={<Lock />} name="password" type="password" placeholder="Password" value={formData.password} onChange={handleChange} />
-              <InputBlock icon={<Lock />} name="confirmPassword" type="password" placeholder="Confirm Password" value={formData.confirmPassword} onChange={handleChange} />
+            <div className="flex items-start gap-4">
+              <div className="mt-1 w-12 h-12 rounded-full bg-blue-600/30 border-2 border-blue-400 flex items-center justify-center">
+                <Shield className="w-6 h-6 text-blue-300" />
+              </div>
+              <div>
+                <h3 className="font-semibold text-white">Win-Win Security</h3>
+                <p className="opacity-90">Asset-backed growth for investors & developers</p>
+              </div>
+            </div>
+          </div>
+        </div>
 
-              {error && <p className="text-red-600 font-medium">{error}</p>}
-              {success && <p className="text-green-600 font-medium">{success}</p>}
+        {/* Right Side: Register Card */}
+        <div className="flex items-center justify-center w-full md:w-1/2 p-6">
+          <Card className="w-full max-w-md p-8 rounded-3xl shadow-2xl bg-white/95 backdrop-blur border border-blue-200">
+            <div className="text-center mb-6">
+              <h2 className="text-4xl font-bold text-blue-800">JOIN KUBERA</h2>
+              <p className="text-gray-600 mt-2 text-lg">Where real estate meets opportunity</p>
+            </div>
 
-              <Button type="submit" disabled={loading} className="w-full h-12 rounded-xl bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold shadow-lg hover:shadow-2xl transition-all duration-300">
-                {loading ? "Creating Account..." : "Create Account"}
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <InputBlock icon={<UserCheck className="text-blue-600" />} name="sponsorUsername" placeholder="Sponsor Username" value={formData.sponsorUsername} onChange={handleChange} />
+              <InputBlock icon={<User className="text-blue-600" />} name="fullName" placeholder="Full Name" value={formData.fullName} onChange={handleChange} />
+              <InputBlock icon={<Phone className="text-blue-600" />} name="phone" placeholder="Phone Number" value={formData.phone} onChange={handleChange} />
+              <InputBlock icon={<Mail className="text-blue-600" />} name="email" placeholder="Email Address" value={formData.email} onChange={handleChange} />
+              <InputBlock icon={<Lock className="text-blue-600" />} name="password" type="password" placeholder="Password" value={formData.password} onChange={handleChange} />
+              <InputBlock icon={<Lock className="text-blue-600" />} name="confirmPassword" type="password" placeholder="Confirm Password" value={formData.confirmPassword} onChange={handleChange} />
+
+              {error && <p className="text-red-600 text-center">{error}</p>}
+              {success && <p className="text-green-600 text-center">{success}</p>}
+
+              <Button disabled={loading} className="w-full h-12 text-lg font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white">
+                {loading ? "Creating Account..." : "CREATE ACCOUNT"}
               </Button>
             </form>
 
-            <div className="mt-6 text-center">
-              <p className="text-gray-600">
-                Already have an account?{" "}
-                <Link to="/login" className="font-bold text-blue-600">
-                  Sign In
-                </Link>
-              </p>
-            </div>
+            <p className="text-center text-sm mt-6 text-gray-600">
+              Already have an account? <Link to="/login" className="text-blue-600 font-bold hover:underline">Sign In</Link>
+            </p>
           </Card>
         </div>
       </div>
@@ -269,16 +196,11 @@ export default function RegisterForm() {
   )
 }
 
-/* ==============================
-   REUSABLE INPUT BLOCK
-============================== */
 function InputBlock({ icon, ...props }: any) {
   return (
     <div className="relative">
-      <span className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400">
-        {icon}
-      </span>
-      <Input {...props} required className="h-12 pl-12 rounded-xl" />
+      <span className="absolute left-4 top-1/2 -translate-y-1/2 z-10">{icon}</span>
+      <Input {...props} required className="h-12 pl-14 rounded-xl border-blue-300 focus:border-blue-600" />
     </div>
   )
 }
