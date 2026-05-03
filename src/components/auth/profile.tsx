@@ -45,7 +45,7 @@ export default function ProfilePage() {
         const token = localStorage.getItem("auth_token")
         if (!token) throw new Error("No auth token found")
 
-        const res = await fetch("https://api.kuberagroup.in/api/profile", {
+        const res = await fetch("https://kubera-group.test/api/profile", {
           headers: {
             Accept: "application/json",
             Authorization: `Bearer ${token}`,
@@ -94,7 +94,7 @@ export default function ProfilePage() {
       if (!token) throw new Error("No auth token found")
 
       const res = await fetch(
-        "https://api.kuberagroup.in/api/profile/update",
+        "https://kubera-group.test/api/profile/update",
         {
           method: "POST",
           headers: {

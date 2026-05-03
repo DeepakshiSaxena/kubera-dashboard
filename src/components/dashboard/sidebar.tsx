@@ -21,42 +21,30 @@ import {
   Network,
   X,
   LogOut,
+  Trophy,
+  ChevronRight, // Added for arrow
 } from "lucide-react"
 
-// PageType from App.tsx
 import type { PageType } from "@/App"
 
 const sidebarItems: { icon: any; label: string; page: PageType }[] = [
   { icon: LayoutDashboard, label: "Dashboard", page: "dashboard" },
-
-  { icon: IndianRupee, label: "New Deposit", page: "new-deposit" },
-
   { icon: Package, label: "Packages", page: "packages" },
-
+  { icon: IndianRupee, label: "New Deposit", page: "new-deposit" },
   { icon: TrendingUp, label: "ROI Tracker", page: "roi" },
-
   { icon: Coins, label: "Profit Sharing", page: "profit-sharing" },
-
   { icon: User, label: "Direct Income", page: "direct-income" },
-
   { icon: GitBranch, label: "Harmony Income", page: "harmony-income" },
-
   { icon: DollarSign, label: "Ecosystem Income", page: "ecosystem-income" },
-
   { icon: Users, label: "Salary Income", page: "salary-income" },
-
   { icon: CreditCard, label: "Transactions", page: "transactions" },
-
   { icon: Repeat, label: "Direct RI", page: "direct-recurring-income" },
-
   { icon: Share2, label: "Referral", page: "referral" },
-
   { icon: Network, label: "Genealogy Tree", page: "genealogy-tree" },
+  { icon: Trophy, label: "Ranks & Rewards", page: "rank-rewards" },
 ]
 
-const bottomItems: { icon: any; label: string; page: PageType }[] = [
-  { icon: User, label: "Profile", page: "profile" },
-]
+// Removed Profile from bottomItems completely
 
 interface SidebarProps {
   open: boolean
@@ -86,7 +74,6 @@ export default function Sidebar({
 
   return (
     <>
-      {/* Mobile Overlay */}
       {open && (
         <div
           className="fixed inset-0 bg-black/50 z-20 lg:hidden"
@@ -125,37 +112,24 @@ export default function Sidebar({
               <button
                 key={item.label}
                 onClick={() => handleNavigate(item.page)}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all
+                className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all
                 ${
                   currentPage === item.page
                     ? "bg-blue-600 text-white shadow-md"
                     : "text-gray-700 hover:bg-blue-50"
                 }`}
               >
-                <item.icon size={20} />
-                <span className="font-medium">{item.label}</span>
+                <div className="flex items-center gap-3">
+                  <item.icon size={20} />
+                  <span className="font-medium">{item.label}</span>
+                </div>
+                <ChevronRight size={18} className="text-gray-400" />
               </button>
             ))}
           </nav>
 
-          {/* Bottom */}
-          <div className="border-t border-blue-100 p-4 space-y-2">
-            {bottomItems.map((item) => (
-              <button
-                key={item.label}
-                onClick={() => handleNavigate(item.page)}
-                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all
-                ${
-                  currentPage === item.page
-                    ? "bg-blue-600 text-white shadow-md"
-                    : "text-gray-700 hover:bg-blue-50"
-                }`}
-              >
-                <item.icon size={20} />
-                <span className="font-medium">{item.label}</span>
-              </button>
-            ))}
-
+          {/* Bottom - Only Logout */}
+          <div className="border-t border-blue-100 p-4">
             <Button
               onClick={handleLogout}
               variant="outline"

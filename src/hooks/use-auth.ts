@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 
+/* -------------------- TYPES -------------------- */
 interface User {
   id: number
   name: string
@@ -16,75 +17,123 @@ interface User {
   updated_at: string
 }
 
+interface ResetPasswordPayload {
+  email: string
+  token: string
+  password: string
+  password_confirmation: string
+}
+
 interface AuthContextType {
   user: User | null
   loading: boolean
-  login: (loginCode: string, password: string) => Promise<void>
+
+  // 🔐 rememberMe added
+  login: (loginCode: string, password: string, rememberMe?: boolean) => Promise<void>
   register: (data: any) => Promise<void>
   logout: () => void
+
+  forgotPassword: (email: string) => Promise<void>
+  resetPassword: (data: ResetPasswordPayload) => Promise<void>
 }
 
-const API_BASE = "https://api.kuberagroup.in/api"
+const API_BASE = "https://kubera-group.test/api"
+
+/* ========================================================= */
 
 export function useAuth(): AuthContextType {
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
 
-  // Load user from localStorage
+  /* -------------------- AUTO LOGIN (REMEMBER ME) -------------------- */
   useEffect(() => {
     const storedUser = localStorage.getItem("user")
-    if (storedUser) {
+    const token = localStorage.getItem("auth_token")
+
+    if (storedUser && token) {
       try {
         setUser(JSON.parse(storedUser))
       } catch {
         localStorage.removeItem("user")
+        localStorage.removeItem("auth_token")
       }
     }
+
     setLoading(false)
   }, [])
 
-  // ✅ LOGIN
-  const login = async (loginCode: string, password: string) => {
+  /* -------------------- LOGIN -------------------- */
+  const login = async (
+    loginCode: string,
+    password: string,
+    rememberMe: boolean = true
+  ) => {
     const response = await fetch(`${API_BASE}/login`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ login: loginCode, password }),
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        login: loginCode,
+        password,
+      }),
     })
 
     const data = await response.json()
-    if (!response.ok) throw new Error(data.message || "Login failed")
+    if (!response.ok) {
+      throw new Error(data.message || "Login failed")
+    }
 
-    localStorage.setItem("user", JSON.stringify(data.user))
-    localStorage.setItem("auth_token", data.token)
+    /**
+     * 🔐 REMEMBER ME LOGIC
+     * If rememberMe is false → session only
+     */
+    if (rememberMe) {
+      localStorage.setItem("auth_token", data.token)
+      localStorage.setItem("user", JSON.stringify(data.user))
+    } else {
+      sessionStorage.setItem("auth_token", data.token)
+      sessionStorage.setItem("user", JSON.stringify(data.user))
+    }
+
     setUser(data.user)
   }
 
-  // ✅ REGISTER
+  /* -------------------- REGISTER -------------------- */
   const register = async (formData: any) => {
-    // 1️⃣ Check if username/email already exists
     const checkRes = await fetch(`${API_BASE}/check-user`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ email: formData.email, phone: formData.phone }),
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        email: formData.email,
+        phone: formData.phone,
+      }),
     })
+
     const checkData = await checkRes.json()
     if (!checkRes.ok) {
       throw new Error(checkData.message || "User already exists")
     }
 
-    // 2️⃣ Register new user
     const payload = {
       name: formData.fullName,
       email: formData.email,
       phone: formData.phone,
       password: formData.password,
       password_confirmation: formData.confirmPassword,
-      referral_code: formData.sponsorUsername, // sponsor code
+      referral_code: formData.sponsorUsername,
     }
 
     const registerRes = await fetch(`${API_BASE}/register`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
       body: JSON.stringify(payload),
     })
 
@@ -93,21 +142,64 @@ export function useAuth(): AuthContextType {
       if (registerData.errors) {
         const firstError = Object.values(registerData.errors)[0] as string[]
         throw new Error(firstError[0])
-      } else {
-        throw new Error(registerData.message || "Registration failed")
       }
+      throw new Error(registerData.message || "Registration failed")
     }
 
-    // 3️⃣ Auto-login using **sponsor code** + **user password**
-    await login(formData.sponsorUsername, formData.password)
+    // ✅ Auto login after register (remember by default)
+    await login(formData.sponsorUsername, formData.password, true)
   }
 
-  // ✅ LOGOUT
+  /* -------------------- FORGOT PASSWORD -------------------- */
+  const forgotPassword = async (email: string) => {
+    const response = await fetch(`${API_BASE}/forgot-password`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({ email }),
+    })
+
+    const data = await response.json()
+    if (!response.ok) {
+      throw new Error(data.message || "Unable to send reset link")
+    }
+  }
+
+  /* -------------------- RESET PASSWORD -------------------- */
+  const resetPassword = async (payload: ResetPasswordPayload) => {
+    const response = await fetch(`${API_BASE}/reset-password`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify(payload),
+    })
+
+    const data = await response.json()
+    if (!response.ok) {
+      throw new Error(data.message || "Password reset failed")
+    }
+  }
+
+  /* -------------------- LOGOUT -------------------- */
   const logout = () => {
     localStorage.removeItem("user")
     localStorage.removeItem("auth_token")
+    sessionStorage.removeItem("user")
+    sessionStorage.removeItem("auth_token")
     setUser(null)
   }
 
-  return { user, loading, login, register, logout }
+  return {
+    user,
+    loading,
+    login,
+    register,
+    logout,
+    forgotPassword,
+    resetPassword,
+  }
 }

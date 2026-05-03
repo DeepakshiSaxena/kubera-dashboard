@@ -1,11 +1,8 @@
-const API_BASE_URL = "https://api.kuberagroup.in/api"
+// src/lib/api.ts
 
-interface ApiResponse<T = any> {
-  success: boolean
-  data?: T
-  message?: string
-  error?: string
-}
+const API_BASE_URL = "https://kubera-group.test/api"
+
+/* ===================== GENERIC TYPES ===================== */
 
 interface RequestOptions {
   method?: "GET" | "POST" | "PUT" | "DELETE"
@@ -13,14 +10,15 @@ interface RequestOptions {
   headers?: Record<string, string>
 }
 
+/* ===================== CORE API HANDLER ===================== */
+
 export const api = async <T = any>(
   endpoint: string,
   options: RequestOptions = {}
 ): Promise<T> => {
-  const token =
-    typeof window !== "undefined"
-      ? localStorage.getItem("auth_token")
-      : null
+  const token = typeof window !== "undefined"
+    ? localStorage.getItem("auth_token")
+    : null
 
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -29,7 +27,7 @@ export const api = async <T = any>(
   }
 
   if (token) {
-    headers["Authorization"] = `Bearer ${token}`
+    headers.Authorization = `Bearer ${token}`
   }
 
   const config: RequestInit = {
@@ -48,7 +46,7 @@ export const api = async <T = any>(
     throw new Error(data.message || data.error || "API request failed")
   }
 
-  return data.data || data
+  return data.data ?? data
 }
 
 /* ===================== AUTH SERVICES ===================== */
@@ -129,7 +127,7 @@ export const incomeApi = {
   getEcosystem: () => api("/ecosystem-income"),
 }
 
-/* ===================== ✅ SALARY SERVICES (NEW) ===================== */
+/* ===================== SALARY SERVICES ===================== */
 
 export const salaryApi = {
   getSubscriptions: () => api("/salary/subscriptions"),

@@ -33,7 +33,7 @@ export default function DirectIncome() {
         const token = localStorage.getItem("auth_token")
         if (!token) throw new Error("No auth token found. Please login.")
 
-        const res = await fetch("https://api.kuberagroup.in/api/direct-income", {
+        const res = await fetch("https://kubera-group.test/api/direct-income", {
           headers: {
             Accept: "application/json",
             Authorization: `Bearer ${token}`,

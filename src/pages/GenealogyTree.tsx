@@ -40,7 +40,7 @@ const GenealogyTree: React.FC = () => {
   const [selectedNode, setSelectedNode] = useState<TreeNode | null>(null);
   const [expandedNodes, setExpandedNodes] = useState<Set<number | string>>(new Set());
 
-  const API_BASE = 'https:// https://api.kuberagroup.in/api/api';
+  const API_BASE = 'https://kubera-group.test/api';
 
   useEffect(() => {
     fetchTreeData();

@@ -8,26 +8,32 @@ import {
   Wallet,
   CheckCircle,
   Clock,
+  User,
+  Mail,
 } from "lucide-react"
 
-/* -------------------- TYPES -------------------- */
+/* ---------------- TYPES ---------------- */
 
-interface DirectIncome {
-  referral_name: string
-  investment: number
+interface Summary {
   total_weeks: number
   weeks_completed: number
   weeks_pending: number
-  weekly_amount: number
-  total_received: number
-  total_pending: number
-  status: "ongoing" | "completed"
+  total_expected: number
+  received_amount: number
+  pending_amount: number
 }
 
-/* -------------------- PAGE -------------------- */
+interface ApiResponse {
+  source: "actual" | "projected" | "none"
+  referral_name?: string
+  referral_email?: string
+  summary: Summary
+}
+
+/* ---------------- PAGE ---------------- */
 
 export default function DirectRecurringIncome() {
-  const [data, setData] = useState<DirectIncome[]>([])
+  const [data, setData] = useState<ApiResponse | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -36,10 +42,10 @@ export default function DirectRecurringIncome() {
 
   const fetchWeeklyReferralSummary = async () => {
     try {
-      const token = localStorage.getItem("token")
+      const token = localStorage.getItem("auth_token")
 
       const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/weekly-referral-summary`,
+        "https://kubera-group.test/api/weekly-referral-summary",
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -51,11 +57,13 @@ export default function DirectRecurringIncome() {
       const json = await res.json()
 
       if (res.ok) {
-        // ✅ only backend data
-        setData(json.data || [])
+        setData(json)
+      } else {
+        setData(null)
       }
     } catch (error) {
       console.error("API Error:", error)
+      setData(null)
     } finally {
       setLoading(false)
     }
@@ -63,107 +71,126 @@ export default function DirectRecurringIncome() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-gray-500">Loading 52 weeks income...</p>
+      <div className="flex items-center justify-center py-20">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-4 border-blue-600 border-t-transparent mx-auto mb-4"></div>
+          <p className="text-gray-600 text-lg">
+            Loading 52 Weeks Direct Income...
+          </p>
+        </div>
       </div>
     )
   }
 
+  if (!data || data.source === "none") {
+    return (
+      <div className="py-20 text-center text-gray-500">
+        No direct referral income available yet.
+      </div>
+    )
+  }
+
+  const { summary, source } = data
+
+  const progress =
+    summary.total_weeks > 0
+      ? (summary.weeks_completed / summary.total_weeks) * 100
+      : 0
+
   return (
-    <div className="min-h-screen bg-white py-12 px-6 lg:px-20 space-y-10">
+    <div className="min-h-screen bg-white py-12 px-6 lg:px-20">
       {/* Header */}
-      <div className="text-center space-y-4">
+      <div className="text-center space-y-4 mb-12">
         <Calendar className="mx-auto w-14 h-14 text-[#2157e0]" />
         <h1 className="text-4xl md:text-5xl font-bold text-[#2157e0]">
           52 Weeks Direct Income
         </h1>
         <p className="text-gray-600 max-w-2xl mx-auto">
-          Recurring income generated from your direct referrals
+          {source === "actual"
+            ? "Your ongoing weekly referral income"
+            : "Projected weekly income (not started yet)"}
         </p>
       </div>
 
-      {/* Content */}
-      <div className="max-w-7xl mx-auto space-y-8">
-        {data.length === 0 ? (
-          <EmptyDirectRecurringIncome />
-        ) : (
-          data.map((item, idx) => {
-            const progress =
-              (item.weeks_completed / item.total_weeks) * 100
+      <div className="max-w-5xl mx-auto">
+        <Card className="p-8 border border-[#2157e0]/20 shadow-xl space-y-6">
 
-            return (
-              <Card
-                key={idx}
-                className="p-8 border border-[#2157e0]/20 shadow-xl space-y-6"
-              >
-                {/* Top */}
-                <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-6">
-                  <div>
-                    <h3 className="text-2xl font-bold text-[#2157e0]">
-                      {item.referral_name}
-                    </h3>
-                    <p className="text-gray-500">
-                      Referral Investment: ₹
-                      {item.investment.toLocaleString()}
-                    </p>
-                  </div>
+          {/* Referral Info */}
+          {source === "actual" && (
+            <div className="bg-[#2157e0]/5 border border-[#2157e0]/20 rounded-xl p-4 flex flex-col gap-1">
+              <p className="text-xs text-gray-500">Referral From</p>
+              <div className="flex items-center gap-2 text-[#2157e0] font-semibold">
+                <User className="w-4 h-4" />
+                {data.referral_name}
+              </div>
+              <div className="flex items-center gap-2 text-gray-500 text-sm">
+                <Mail className="w-4 h-4" />
+                {data.referral_email}
+              </div>
+            </div>
+          )}
 
-                  <div className="flex items-center gap-3">
-                    {item.status === "completed" ? (
-                      <CheckCircle className="text-green-600" />
-                    ) : (
-                      <Clock className="text-orange-500" />
-                    )}
-                    <span className="font-semibold capitalize">
-                      {item.status}
-                    </span>
-                  </div>
-                </div>
+          {/* Status */}
+          <div className="flex justify-between items-center">
+            <h3 className="text-2xl font-bold text-[#2157e0]">
+              Direct Referral Income
+            </h3>
 
-                {/* Progress */}
-                <div className="space-y-2">
-                  <div className="flex justify-between text-sm text-gray-600">
-                    <span>
-                      Weeks Completed: {item.weeks_completed}/52
-                    </span>
-                    <span>{Math.round(progress)}%</span>
-                  </div>
-                  <Progress value={progress} />
-                </div>
+            <div className="flex items-center gap-2">
+              {summary.weeks_completed === summary.total_weeks ? (
+                <CheckCircle className="text-green-600" />
+              ) : (
+                <Clock className="text-orange-500" />
+              )}
+              <span className="font-semibold">
+                {summary.weeks_completed === summary.total_weeks
+                  ? "Completed"
+                  : "Ongoing"}
+              </span>
+            </div>
+          </div>
 
-                {/* Stats */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                  <Stat
-                    icon={<Wallet />}
-                    label="Weekly Income"
-                    value={`₹${item.weekly_amount}`}
-                  />
-                  <Stat
-                    icon={<CheckCircle />}
-                    label="Received"
-                    value={`₹${item.total_received}`}
-                  />
-                  <Stat
-                    icon={<Clock />}
-                    label="Pending"
-                    value={`₹${item.total_pending}`}
-                  />
-                  <Stat
-                    icon={<Calendar />}
-                    label="Weeks Left"
-                    value={`${item.weeks_pending}`}
-                  />
-                </div>
-              </Card>
-            )
-          })
-        )}
+          {/* Progress */}
+          <div className="space-y-2">
+            <div className="flex justify-between text-sm text-gray-600">
+              <span>
+                Weeks Completed: {summary.weeks_completed}/{summary.total_weeks}
+              </span>
+              <span>{Math.round(progress)}%</span>
+            </div>
+            <Progress value={progress} />
+          </div>
+
+          {/* Stats */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+            <Stat
+              icon={<Wallet />}
+              label="Total Expected"
+              value={`₹${summary.total_expected}`}
+            />
+            <Stat
+              icon={<CheckCircle />}
+              label="Received"
+              value={`₹${summary.received_amount}`}
+            />
+            <Stat
+              icon={<Clock />}
+              label="Pending"
+              value={`₹${summary.pending_amount}`}
+            />
+            <Stat
+              icon={<Calendar />}
+              label="Weeks Left"
+              value={`${summary.weeks_pending}`}
+            />
+          </div>
+        </Card>
       </div>
     </div>
   )
 }
 
-/* -------------------- COMPONENTS -------------------- */
+/* ---------------- STAT ---------------- */
 
 function Stat({
   icon,
@@ -182,22 +209,5 @@ function Stat({
         <p className="font-bold text-[#2157e0]">{value}</p>
       </div>
     </div>
-  )
-}
-
-/* -------------------- EMPTY STATE -------------------- */
-
-function EmptyDirectRecurringIncome() {
-  return (
-    <Card className="p-10 border border-dashed border-[#2157e0]/40 text-center space-y-6">
-      <Calendar className="mx-auto w-16 h-16 text-[#2157e0]/70" />
-      <h3 className="text-2xl font-bold text-[#2157e0]">
-        No Direct Referral Income Yet
-      </h3>
-      <p className="text-gray-600 max-w-2xl mx-auto">
-        Once your direct referral activates a plan, their 52-week income
-        will appear here.
-      </p>
-    </Card>
   )
 }
